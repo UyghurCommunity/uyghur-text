@@ -1,0 +1,23 @@
+{
+  "name": "@uyghurcommunity/text",
+  "version": "0.1.0",
+  "description": "Dependency-free Unicode inspection, explicit cleanup previews, and safe RTL test fixtures for Uyghur text.",
+  "type": "module",
+  "license": "MIT",
+  "author": "UyghurCommunity",
+  "repository": { "type": "git", "url": "https://github.com/UyghurCommunity/uyghur-text.git" },
+  "homepage": "https://uyghurcommunity.github.io/uyghur-text/",
+  "bugs": "https://github.com/UyghurCommunity/uyghur-text/issues",
+  "keywords": ["uyghur", "unicode", "rtl", "bidi", "text", "grapheme"],
+  "exports": { ".": { "types": "./src/index.d.ts", "import": "./src/index.js" } },
+  "types": "./src/index.d.ts",
+  "files": ["src", "README.md", "LICENSE"],
+  "sideEffects": false,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check src/index.js && node --check app.js && node --check workbench-state.js && node --check motion.js && node --check vendor/keyboard/index.js",
+    "prepack": "npm run check && npm test"
+  },
+  "publishConfig": { "access": "public" }
+}

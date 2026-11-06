@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ug" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ئۇيغۇرچە تېكىست ئۈچۈن Unicode تەكشۈرۈش، ئېنىق تازىلاش ئالدىن كۆرۈنۈشى ۋە RTL سىناق قېلىپى. Text stays in your browser.">
+  <meta name="theme-color" content="#e8f4ff">
+  <title>تېكىست تەجرىبىخانىسى · Uyghur Text</title>
+  <link rel="stylesheet" href="style.css" id="uyghur-keyboard-alkatip-font">
+  <script type="module" src="app.js"></script>
+  <script type="module" src="motion.js"></script>
+</head>
+<body class="alkatip-basma">
+  <a class="skip-link" href="#workbench">تېكىست تەھرىرلىگۈچكە ئۆتۈش</a>
+  <header class="site-header page-width">
+    <a class="brand" href="./" aria-label="ئۇيغۇرچە تېكىست تەجرىبىخانىسى">
+      <span class="brand-mark" aria-hidden="true">ئ<span>+</span></span>
+      <span>ئۇيغۇرچە تېكىست<small lang="en" dir="ltr">TEXT / WORKBENCH</small></span>
+    </a>
+    <nav aria-label="ئاساسىي يولباشچى">
+      <a href="#cleanup">تازىلاش</a>
+      <a href="#export">ئېكسپورت</a>
+      <a class="github-link" href="https://github.com/UyghurCommunity/uyghur-text" lang="en" dir="ltr">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main class="page-width">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> تىل، ھەرپ ۋە كۆرۈنمەس ئىزلار <bdi lang="en">LAB / 001</bdi></p>
+        <h1 id="page-title">تېكىستنىڭ<br><span>ئىچىگە نەزەر.</span></h1>
+        <p class="hero-intro">ھەر بىر ھەرپنى تەكشۈرۈڭ. كۆرۈنمەس بەلگىلەرنى بايقاڭ. ئۆزگەرتىشنى ئالدىن كۆرۈپ، ئاندىن ئۆزىڭىز قارار قىلىڭ.</p>
+        <p class="privacy-note"><span aria-hidden="true">◉</span> تېكىست پەقەت توركۆرگۈچىڭىزدە بىر تەرەپ قىلىنىدۇ. <span lang="en" dir="ltr">No uploads. No account.</span></p>
+      </div>
+      <figure class="unicode-instrument" id="unicode-instrument" data-motion="paused" aria-labelledby="instrument-title">
+        <figcaption class="instrument-head"><span id="instrument-title">ھەرپ تەكشۈرگۈچ</span><bdi lang="en">UNICODE / SIGNAL</bdi></figcaption>
+        <div class="instrument-stage" aria-hidden="true">
+          <div class="instrument-axis"><i></i><i></i><i></i><i></i></div>
+          <div class="character-card card-hamza"><span>ئ</span><small>U+0626</small></div>
+          <div class="character-card card-joining"><span>ZWJ</span><small>U+200D</small></div>
+          <div class="character-card card-latin"><span>A</span><small>U+0041</small></div>
+          <div class="scan-bracket"><span>+<br>+</span><span>+<br>+</span></div>
+          <div class="scan-line"></div>
+          <div class="signal-label"><span></span> CODE POINT → GRAPHEME</div>
+        </div>
+        <div class="instrument-foot"><span>كۆرۈنىدىغان ھەرپ، كۆرۈنمەس قۇرۇلما.</span><button type="button" id="motion-toggle" aria-pressed="true" aria-label="ھەرىكەتنى قوزغىتىش" disabled><span aria-hidden="true">▶</span> <span id="motion-label">ھەرىكەت</span></button></div>
+      </figure>
+    </section>
+
+    <div class="workbench-grid" id="workbench">
+      <section class="panel editor-panel" aria-labelledby="editor-heading">
+        <div class="panel-heading"><div><span class="section-number" aria-hidden="true">01 / INPUT</span><h2 id="editor-heading">تېكىستىڭىز</h2></div><span class="local-badge"><span aria-hidden="true">●</span> يەرلىك</span></div>
+        <div class="sample-row">
+          <label for="sample-select">سىناق تېكىستى</label>
+          <select id="sample-select">
+            <option value="mixed">ئارىلاش تىل ۋە يۆنىلىش</option>
+            <option value="invisible">كۆرۈنمەس بەلگىلەر</option>
+            <option value="normalization">بىرلەشمە ھەرپلەر ۋە شەكىللەر</option>
+            <option value="emoji">Emoji ۋە گرافېما</option>
+            <option value="empty">قۇرۇق بەت</option>
+          </select>
+          <button type="button" class="button subtle" id="load-sample">يۈكلەش</button>
+        </div>
+        <label class="sr-only" for="source-text">تەكشۈرىدىغان تېكىست</label>
+        <textarea id="source-text" dir="rtl" spellcheck="false" autocomplete="off" aria-describedby="editor-help baseline-help">سالام، دۇنيا!
+ئۇيغۇر&#x200b;چە تېكىست · Uyghur Text
+&#x200f;https://example.com/ug?q=123 · 2026 / 123.45</textarea>
+        <p class="field-help" id="editor-help">تېكىست كىرگۈزۈڭ ياكى چاپلاڭ. تۆۋەندىكى تاللاشلار سىز باسمىغۇچە تېكىستنى ئۆزگەرتمەيدۇ.</p>
+        <div class="editor-tools">
+          <fieldset class="direction-control"><legend>يۆنىلىش</legend><label><input type="radio" name="direction" value="rtl" checked><span>RTL</span></label><label><input type="radio" name="direction" value="auto"><span>Auto</span></label><label><input type="radio" name="direction" value="ltr"><span>LTR</span></label></fieldset>
+          <button class="button subtle" type="button" id="keyboard-toggle" aria-expanded="false" aria-controls="keyboard-panel">كۇنۇپكا تاختىسى <span aria-hidden="true">⌨</span></button>
+        </div>
+        <div id="keyboard-panel" hidden><div class="keyboard-heading"><span>ئۇيغۇرچە كۇنۇپكا تاختىسى</span><label><input type="checkbox" id="physical-mapping"> فىزىكىلىق كۇنۇپكا خەرىتىسى</label></div><p class="field-help">بۇ ئىختىيارىي فونېتىكىلىق خەرىتە؛ مەشغۇلات سىستېمىسى ئۆلچىمى ئەمەس.</p><div id="keyboard-mount"></div></div>
+        <div class="editor-bottom"><button type="button" class="text-button" id="copy-input">تېكىستنى كۆچۈرۈش <span aria-hidden="true">↗</span></button><span id="baseline-help" class="field-help">قولدا تەھرىرلەش يېڭى ئەسلى نۇسخا بەلگىلەيدۇ.</span></div>
+      </section>
+
+      <section class="panel inspector-panel" aria-labelledby="inspector-heading">
+        <div class="panel-heading"><div><span class="section-number" aria-hidden="true">02 / INSPECT</span><h2 id="inspector-heading">ھەرپنىڭ قۇرۇلمىسى</h2></div><span class="count-pill" id="control-pill">0 bidi</span></div>
+        <dl class="metrics"><div><dt>كود نۇقتىسى</dt><dd id="codepoint-count">—</dd></div><div><dt>گرافېما</dt><dd id="grapheme-count">—</dd></div><div><dt lang="en" dir="ltr">UTF-16 units</dt><dd id="utf16-count">—</dd></div></dl>
+        <div role="tablist" aria-label="تەكشۈرۈش شەكلى" id="inspection-tabs" class="tabs">
+          <button type="button" role="tab" id="tab-characters" aria-controls="characters-pane" aria-selected="true" tabindex="0" data-view="characters">كود نۇقتىلىرى</button>
+          <button type="button" role="tab" id="tab-invisibles" aria-controls="invisibles-pane" aria-selected="false" tabindex="-1" data-view="invisibles">كۆرۈنمەس ئىزلار</button>
+          <button type="button" role="tab" id="tab-graphemes" aria-controls="graphemes-pane" aria-selected="false" tabindex="-1" data-view="graphemes">گرافېما</button>
+        </div>
+        <div class="inspection-pane" role="tabpanel" id="characters-pane" aria-labelledby="tab-characters" tabindex="0"><div class="table-scroll"><table><caption class="sr-only">ھەرپلەر، Unicode كود نۇقتىلىرى ۋە UTF-16 ئورنى</caption><thead><tr><th>ھەرپ</th><th lang="en">Unicode</th><th>ئورۇن</th><th>تۈرى</th></tr></thead><tbody id="characters-body"></tbody></table></div></div>
+        <div class="inspection-pane" role="tabpanel" id="invisibles-pane" aria-labelledby="tab-invisibles" tabindex="0" hidden><p class="field-help">بوشلۇق، يۆنىلىش ۋە يوشۇرۇن بەلگىلەر قەۋس ئىچىدە كۆرسىتىلىدۇ. بۇ پەقەت چۈشەندۈرۈش كۆرۈنۈشى.</p><pre class="visible-preview" id="visible-preview" dir="auto"></pre><div class="invisible-summary" id="invisible-summary"></div></div>
+        <div class="inspection-pane" role="tabpanel" id="graphemes-pane" aria-labelledby="tab-graphemes" tabindex="0" hidden><p class="field-help">بىر گرافېما بىر قانچە كود نۇقتىسىدىن تۈزۈلۈشى مۇمكىن. بۇ ھەرپنىڭ ئېكراندىكى كەڭلىكى ئەمەس.</p><div class="grapheme-grid" id="grapheme-grid"></div></div>
+        <p class="inspection-note" id="inspection-note">تەھلىل تەييارلىنىۋاتىدۇ…</p>
+      </section>
+    </div>
+
+    <section class="panel preview-panel" aria-labelledby="preview-heading">
+      <div class="panel-heading"><div><span class="section-number" aria-hidden="true">03 / DIRECTION</span><h2 id="preview-heading">ئارىلاش تىلدا سىناپ بېقىڭ</h2></div><bdi class="technical-tag" id="preview-direction">dir="rtl"</bdi></div>
+      <div class="preview-grid"><div class="preview-cell"><p class="cell-label">ئەسلى تېكىست</p><pre id="text-preview" class="text-preview" dir="rtl"></pre></div><div class="preview-cell"><p class="cell-label">بۆلەك يۆنىلىشى <bdi lang="en">&lt;bdi&gt;</bdi> بىلەن</p><p class="mixed-preview">ئۇچۇر: «<bdi id="mixed-text-preview" dir="rtl"></bdi>»<br>ئۇلىنىش: <bdi dir="ltr" class="mono">https://example.com/ug?q=123</bdi><br>سان: <bdi dir="ltr" class="mono">2026 / 123.45</bdi></p></div></div>
+      <p class="field-help">يۆنىلىش تاللىشى تېكىستنىڭ ساقلانغان تەرتىپىنى ئۆزگەرتمەيدۇ. بۇ توركۆرگۈچنىڭ ئەمەلىي RTL / LTR كۆرۈنۈشى؛ bidi دەرىجىلىرىنى ھېسابلايدىغان ماتور ئەمەس.</p>
+    </section>
+
+    <section class="panel cleanup-panel" id="cleanup" aria-labelledby="cleanup-heading">
+      <div class="panel-heading"><div><span class="section-number" aria-hidden="true">04 / TRANSFORM</span><h2 id="cleanup-heading">ئالدى بىلەن كۆرۈڭ. ئاندىن قوللىنىڭ.</h2></div><span class="state-badge" id="cleanup-state">ئۆزگەرتىش يوق</span></div>
+      <div class="cleanup-grid">
+        <form id="cleanup-options" class="cleanup-options">
+          <label for="normalization">Unicode نورماللاشتۇرۇش</label><select id="normalization"><option value="none">ئۆزگەرتمەسلىك · None</option><option value="NFC">NFC · Canonical composition</option><option value="NFKC">NFKC · Compatibility composition</option></select>
+          <p class="field-help" id="normalization-help">NFC بىر مەنىدىكى بىرلەشمە شەكىللەرنى نورماللاشتۇرىدۇ. NFKC ماسلىشىش شەكىللىرىنىمۇ ئالماشتۇرىدۇ؛ كۆرۈنۈش ياكى سان ئۆزگىرىشى مۇمكىن.</p>
+          <label for="line-endings">قۇر ئاخىرى</label><select id="line-endings"><option value="preserve">ساقلاش · Preserve</option><option value="lf">LF غا ئايلاندۇرۇش · CRLF / CR → LF</option></select>
+          <div class="cleanup-checks">
+            <label><input type="checkbox" data-cleanup="removeDirectionalControls"><span>يۆنىلىش باشقۇرۇش بەلگىلىرىنى ئېلىۋېتىش<small lang="en" dir="ltr">Bidi controls · LRM, RLM, isolates…</small></span></label>
+            <label><input type="checkbox" data-cleanup="removeZeroWidthSpace"><span>نۆل كەڭلىكتىكى بوشلۇقنى ئېلىۋېتىش<small lang="en" dir="ltr">ZWSP · U+200B</small></span></label>
+            <label><input type="checkbox" data-cleanup="removeByteOrderMark"><span>BOM بەلگىسىنى ئېلىۋېتىش<small lang="en" dir="ltr">U+FEFF anywhere in text</small></span></label>
+            <label><input type="checkbox" data-cleanup="removeSoftHyphen"><span>يۇمشاق سىزىقچە بەلگىسىنى ئېلىۋېتىش<small lang="en" dir="ltr">Soft hyphen · U+00AD</small></span></label>
+            <label><input type="checkbox" data-cleanup="trim"><span>باش ۋە ئاخىردىكى بوشلۇقنى تازىلاش<small lang="en" dir="ltr">ECMAScript trim · includes edge NBSP / BOM</small></span></label>
+            <label class="joining-option"><input type="checkbox" data-cleanup="removeJoiningControls"><span>ئۇلاش باشقۇرۇش بەلگىلىرىنى ئېلىۋېتىش<small lang="en" dir="ltr">ZWJ / ZWNJ · changes shaping and emoji</small></span></label>
+          </div>
+          <p class="option-caution" id="joining-warning">ZWJ ۋە ZWNJ سۈكۈتتىكى ھالەتتە ساقلىنىدۇ. ئۇلارنى ئېلىۋېتىش ھەرپنىڭ ئۇلىنىشى ۋە emoji نى ئۆزگەرتىشى مۇمكىن.</p>
+        </form>
+        <div class="diff-area">
+          <div class="diff-heading"><h3>ئۆزگىرىش ئالدىن كۆرۈنۈشى</h3><bdi lang="en" class="technical-tag">BEFORE / AFTER</bdi></div>
+          <p class="field-help">قەۋس ئىچىدىكى بەلگىلەر يوشۇرۇن ھەرپلەرنى كۆرسىتىدۇ. گەۋدىلەندۈرۈلگەن رايون بىر ئۇدا ئۆزگىرىش دائىرىسىدۇر.</p>
+          <div class="diff-box before"><span class="cell-label">ئالدى</span><pre id="diff-before" dir="auto"></pre></div>
+          <div class="diff-box after"><span class="cell-label">كېيىن</span><pre id="diff-after" dir="auto"></pre></div>
+          <p id="change-summary" class="change-summary">تېكىست ئۆزگەرمەيدۇ.</p>
+          <div class="cleanup-actions"><button class="button primary" type="button" id="apply-cleanup" disabled>ئۆزگىرىشنى قوللىنىش <span aria-hidden="true">↵</span></button><button class="button subtle" type="button" id="undo-cleanup" disabled>قايتۇرۇش</button><button class="text-button" type="button" id="restore-original" disabled>ئەسلىگە قايتۇرۇش</button></div>
+          <p class="field-help">ئەسلى نۇسخا — ئەڭ ئاخىرقى قولدا تەھرىرلەش ياكى سىناق يۈكلەشتىن كېيىنكى تېكىست. تازىلاشنى قايتۇرالايسىز؛ قولدا يېڭى تەھرىر قىلسىڭىز بۇ تارىخ يېڭىلىنىدۇ.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel export-panel" id="export" aria-labelledby="export-heading">
+      <div class="panel-heading"><div><span class="section-number" aria-hidden="true">05 / REPRODUCE</span><h2 id="export-heading">سىناقنى بىللە ئېلىپ كېتىڭ</h2></div><bdi class="technical-tag" lang="en">HTML · CSS · JSON</bdi></div>
+      <div class="export-grid"><div class="export-copy"><p>كىرگۈزگەن تېكىستىڭىزدىن سىناق بېتى، CSS قېلىپى ياكى تولۇق تەكشۈرۈش دوكلاتى ھاسىل قىلىڭ.</p><label for="export-format">چىقىرىش تۈرى</label><select id="export-format"><option value="html">HTML سىناق بېتى</option><option value="json">JSON تەكشۈرۈش دوكلاتى</option><option value="css">CSS قېلىپى</option></select><label class="font-export-option"><input type="checkbox" id="export-font"> HTML / CSS قا تاشقى ALKATIP خەت نۇسخىسىنى قوشۇش</label><p class="field-help">سۈكۈتتە خەت ھۆججىتى ئۇلانمايدۇ. JSON ئەسلى تېكىست ۋە تازىلاش ئالدىن كۆرۈنۈشىنى ئۆز ئىچىگە ئالىدۇ. HTML تېكىستنى بىخەتەر escape قىلىدۇ؛ script قوشۇلمايدۇ.</p><div class="export-actions"><button type="button" class="button primary" id="copy-export">كۆچۈرۈش <span aria-hidden="true">⧉</span></button><button type="button" class="button subtle" id="download-export">چۈشۈرۈش <span aria-hidden="true">↓</span></button></div><p class="field-help" id="export-warning"></p></div><div class="export-source"><label for="export-content" id="export-file-label" lang="en" dir="ltr">uyghur-text-fixture.html</label><textarea id="export-content" class="mono" lang="en" dir="ltr" readonly spellcheck="false" aria-describedby="export-warning"></textarea></div></div>
+    </section>
+    <p class="page-status" role="status" aria-live="polite" aria-atomic="true" id="page-status">تەييار. تېكىست مۇلازىمېتىرغا يوللانمايدۇ.</p>
+    <noscript><p class="noscript-message">بۇ يەرلىك قورال JavaScript تەلەپ قىلىدۇ. بەت ھېچقانداق تېكىستنى يوللىمايدۇ؛ تەكشۈرۈش ۋە ئېكسپورت ئۈچۈن JavaScript نى قوزغىتىڭ.</p></noscript>
+  </main>
+  <footer class="page-width site-footer"><div><strong>ئۇيغۇرچە تېكىست</strong><span lang="en" dir="ltr">Built for the details between letters.</span></div><p>تېكىست يەرلىك بىر تەرەپ قىلىنىدۇ. خەت نۇسخىسى تاشقى مۇلازىمەتتىن يۈكلىنىدۇ.</p><a href="https://github.com/UyghurCommunity" lang="en" dir="ltr">UyghurCommunity ↗</a><a href="LICENSE" lang="en">MIT</a></footer>
+</body>
+</html>
