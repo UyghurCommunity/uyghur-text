@@ -1,4 +1,4 @@
-import { previewCleanup } from './src/index.js';
+import { normalizeUyghur } from './src/index.js';
 
 /** Browser workbench state, separate from its DOM. No user text changes without a caller action. */
 export function createWorkbenchState(initialText = '') {
@@ -15,9 +15,9 @@ export function createWorkbenchState(initialText = '') {
       current = text; original = text; history.length = 0;
       return snapshot();
     },
-    preview(options) { return previewCleanup(current, options); },
+    preview(options) { return normalizeUyghur(current, options); },
     apply(options) {
-      const preview = previewCleanup(current, options);
+      const preview = normalizeUyghur(current, options);
       if (preview.changed) { history.push(current); current = preview.text; }
       return { preview, state: snapshot() };
     },

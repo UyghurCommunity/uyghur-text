@@ -27,7 +27,7 @@
   <main class="page-width">
     <section class="hero" aria-labelledby="page-title">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> تىل، ھەرپ ۋە كۆرۈنمەس ئىزلار <bdi lang="en">LAB / 001</bdi></p>
+        <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> تىل، ھەرپ ۋە كۆرۈنمەس ئىزلار</p>
         <h1 id="page-title">تېكىستنىڭ<br><span>ئىچىگە نەزەر.</span></h1>
         <p class="hero-intro">ھەر بىر ھەرپنى تەكشۈرۈڭ. كۆرۈنمەس بەلگىلەرنى بايقاڭ. ئۆزگەرتىشنى ئالدىن كۆرۈپ، ئاندىن ئۆزىڭىز قارار قىلىڭ.</p>
         <p class="privacy-note"><span aria-hidden="true">◉</span> تېكىست پەقەت توركۆرگۈچىڭىزدە بىر تەرەپ قىلىنىدۇ. <span lang="en" dir="ltr">No uploads. No account.</span></p>
@@ -47,13 +47,27 @@
       </figure>
     </section>
 
-    <div class="workbench-grid" id="workbench">
+    <nav class="tool-nav" id="tool-nav" lang="en" dir="ltr" aria-label="Workbench tools">
+      <a href="#inspector">Unicode Inspector</a>
+      <a href="#alphabet">Alphabet Explorer</a>
+      <a href="#scripts">Script Detector</a>
+      <a href="#cleanup">Text Normalizer</a>
+      <a href="#validator">Text Validator</a>
+      <a href="#tokenizer">Tokenizer</a>
+      <a href="#statistics">Text Statistics</a>
+      <a href="#rtl-lab">RTL Testing Lab</a>
+      <a href="#api-reference">API Reference</a>
+    </nav>
+
+    <div class="workbench-grid" id="workbench" tabindex="-1">
       <section class="panel editor-panel" aria-labelledby="editor-heading">
-        <div class="panel-heading"><div><span class="section-number" aria-hidden="true">01 / INPUT</span><h2 id="editor-heading">تېكىستىڭىز</h2></div><span class="local-badge"><span aria-hidden="true">●</span> يەرلىك</span></div>
+        <div class="panel-heading"><div><h2 id="editor-heading">تېكىستىڭىز</h2></div><span class="local-badge"><span aria-hidden="true">●</span> يەرلىك</span></div>
         <div class="sample-row">
           <label for="sample-select">سىناق تېكىستى</label>
           <select id="sample-select">
             <option value="mixed">ئارىلاش تىل ۋە يۆنىلىش</option>
+            <option value="uyghur" lang="en">Uyghur prose</option>
+            <option value="scripts" lang="en">Arabic, Latin and Cyrillic</option>
             <option value="invisible">كۆرۈنمەس بەلگىلەر</option>
             <option value="normalization">بىرلەشمە ھەرپلەر ۋە شەكىللەر</option>
             <option value="emoji">Emoji ۋە گرافېما</option>
@@ -74,8 +88,8 @@
         <div class="editor-bottom"><button type="button" class="text-button" id="copy-input">تېكىستنى كۆچۈرۈش <span aria-hidden="true">↗</span></button><span id="baseline-help" class="field-help">قولدا تەھرىرلەش يېڭى ئەسلى نۇسخا بەلگىلەيدۇ.</span></div>
       </section>
 
-      <section class="panel inspector-panel" aria-labelledby="inspector-heading">
-        <div class="panel-heading"><div><span class="section-number" aria-hidden="true">02 / INSPECT</span><h2 id="inspector-heading">ھەرپنىڭ قۇرۇلمىسى</h2></div><span class="count-pill" id="control-pill">0 bidi</span></div>
+      <section class="panel inspector-panel" id="inspector" aria-labelledby="inspector-heading">
+        <div class="panel-heading"><div><h2 id="inspector-heading">ھەرپنىڭ قۇرۇلمىسى</h2><span class="tool-subtitle" lang="en">Unicode Inspector</span></div><span class="count-pill" id="control-pill">0 bidi</span></div>
         <dl class="metrics"><div><dt>كود نۇقتىسى</dt><dd id="codepoint-count">—</dd></div><div><dt>گرافېما</dt><dd id="grapheme-count">—</dd></div><div><dt lang="en" dir="ltr">UTF-16 units</dt><dd id="utf16-count">—</dd></div></dl>
         <div role="tablist" aria-label="تەكشۈرۈش شەكلى" id="inspection-tabs" class="tabs">
           <button type="button" role="tab" id="tab-characters" aria-controls="characters-pane" aria-selected="true" tabindex="0" data-view="characters">كود نۇقتىلىرى</button>
@@ -89,19 +103,77 @@
       </section>
     </div>
 
-    <section class="panel preview-panel" aria-labelledby="preview-heading">
-      <div class="panel-heading"><div><span class="section-number" aria-hidden="true">03 / DIRECTION</span><h2 id="preview-heading">ئارىلاش تىلدا سىناپ بېقىڭ</h2></div><bdi class="technical-tag" id="preview-direction">dir="rtl"</bdi></div>
+    <section class="panel analysis-panel" id="analysis-tools" lang="en" dir="ltr" aria-label="Text analysis tools">
+      <div role="tablist" aria-label="Analyze the shared input" id="analysis-tabs" class="tabs analysis-tabs">
+        <button type="button" role="tab" id="tab-alphabet" aria-controls="alphabet" aria-selected="true">Alphabet</button>
+        <button type="button" role="tab" id="tab-scripts" aria-controls="scripts" aria-selected="false" tabindex="-1">Scripts</button>
+        <button type="button" role="tab" id="tab-validator" aria-controls="validator" aria-selected="false" tabindex="-1">Validation</button>
+        <button type="button" role="tab" id="tab-tokenizer" aria-controls="tokenizer" aria-selected="false" tabindex="-1">Tokens</button>
+        <button type="button" role="tab" id="tab-statistics" aria-controls="statistics" aria-selected="false" tabindex="-1">Statistics</button>
+      </div>
+      <div id="alphabet" role="tabpanel" aria-labelledby="tab-alphabet" tabindex="0">
+        <div class="analysis-heading">
+          <div><h2>Alphabet Explorer</h2><p>Modern Uyghur Arabic-script letters and the hamza carrier.</p></div>
+          <label for="alphabet-filter">Show <select id="alphabet-filter"><option value="all">All characters</option><option value="vowel">Vowels</option><option value="consonant">Consonants</option><option value="hamza">Hamza carrier</option></select></label>
+        </div>
+        <div id="alphabet-result"></div>
+      </div>
+      <div id="scripts" role="tabpanel" aria-labelledby="tab-scripts" tabindex="0" hidden>
+        <div class="analysis-heading"><div><h2>Script Detector</h2><p>Counts use Unicode script properties and do not identify the language.</p></div></div>
+        <div id="scripts-result"></div>
+      </div>
+      <div id="validator" role="tabpanel" aria-labelledby="tab-validator" tabindex="0" hidden>
+        <div class="analysis-heading">
+          <div><h2>Text Validator</h2><p>Unicode diagnostics with selectable source ranges.</p></div>
+          <div class="analysis-options">
+            <label for="validation-scripts">Expected scripts <select id="validation-scripts"><option value="mixed">Flag script mixing</option><option value="arabic">Arabic only</option><option value="all">Allow all scripts</option></select></label>
+            <label for="validation-normalization">Unicode form <select id="validation-normalization"><option>NFC</option><option>NFKC</option><option value="none">Skip</option></select></label>
+            <label><input type="checkbox" id="validation-alphabet" checked> Check Uyghur alphabet</label>
+          </div>
+        </div>
+        <div id="validator-result"></div>
+      </div>
+      <div id="tokenizer" role="tabpanel" aria-labelledby="tab-tokenizer" tabindex="0" hidden>
+        <div class="analysis-heading">
+          <div><h2>Word and Sentence Tokenizer</h2><p>Explore boundaries and UTF-16 offsets in the shared input.</p></div>
+          <label for="token-kind">Segment by <select id="token-kind"><option value="word">Words and punctuation</option><option value="sentence">Sentences</option><option value="grapheme">Graphemes</option></select></label>
+        </div>
+        <div id="tokenizer-result"></div>
+      </div>
+      <div id="statistics" role="tabpanel" aria-labelledby="tab-statistics" tabindex="0" hidden>
+        <div class="analysis-heading"><div><h2>Text Statistics</h2><p>Counts and exact-match frequencies for the shared input.</p></div></div>
+        <div id="statistics-result"></div>
+      </div>
+      <div class="analysis-actions">
+        <a class="text-button" href="#workbench">Back to input</a>
+        <button type="button" class="button subtle" id="copy-analysis">Copy JSON</button>
+        <button type="button" class="button subtle" id="download-analysis">Download JSON</button>
+      </div>
+      <p id="analysis-status" role="status"></p>
+      <div id="analysis-fallback" hidden>
+        <label for="analysis-json">Results JSON</label>
+        <textarea id="analysis-json" class="mono" readonly spellcheck="false"></textarea>
+      </div>
+    </section>
+
+    <section class="panel preview-panel" id="rtl-lab" aria-labelledby="preview-heading">
+      <div class="panel-heading"><div><h2 id="preview-heading">ئارىلاش تىلدا سىناپ بېقىڭ</h2><span class="tool-subtitle" lang="en">RTL Testing Lab</span></div><bdi class="technical-tag" id="preview-direction">dir="rtl"</bdi></div>
       <div class="preview-grid"><div class="preview-cell"><p class="cell-label">ئەسلى تېكىست</p><pre id="text-preview" class="text-preview" dir="rtl"></pre></div><div class="preview-cell"><p class="cell-label">بۆلەك يۆنىلىشى <bdi lang="en">&lt;bdi&gt;</bdi> بىلەن</p><p class="mixed-preview">ئۇچۇر: «<bdi id="mixed-text-preview" dir="rtl"></bdi>»<br>ئۇلىنىش: <bdi dir="ltr" class="mono">https://example.com/ug?q=123</bdi><br>سان: <bdi dir="ltr" class="mono">2026 / 123.45</bdi></p></div></div>
       <p class="field-help">يۆنىلىش تاللىشى تېكىستنىڭ ساقلانغان تەرتىپىنى ئۆزگەرتمەيدۇ. بۇ توركۆرگۈچنىڭ ئەمەلىي RTL / LTR كۆرۈنۈشى؛ bidi دەرىجىلىرىنى ھېسابلايدىغان ماتور ئەمەس.</p>
     </section>
 
     <section class="panel cleanup-panel" id="cleanup" aria-labelledby="cleanup-heading">
-      <div class="panel-heading"><div><span class="section-number" aria-hidden="true">04 / TRANSFORM</span><h2 id="cleanup-heading">ئالدى بىلەن كۆرۈڭ. ئاندىن قوللىنىڭ.</h2></div><span class="state-badge" id="cleanup-state">ئۆزگەرتىش يوق</span></div>
+      <div class="panel-heading"><div><h2 id="cleanup-heading">ئالدى بىلەن كۆرۈڭ. ئاندىن قوللىنىڭ.</h2><span class="tool-subtitle" lang="en">Text Normalizer</span></div><span class="state-badge" id="cleanup-state">ئۆزگەرتىش يوق</span></div>
       <div class="cleanup-grid">
         <form id="cleanup-options" class="cleanup-options">
           <label for="normalization">Unicode نورماللاشتۇرۇش</label><select id="normalization"><option value="none">ئۆزگەرتمەسلىك · None</option><option value="NFC">NFC · Canonical composition</option><option value="NFKC">NFKC · Compatibility composition</option></select>
           <p class="field-help" id="normalization-help">NFC بىر مەنىدىكى بىرلەشمە شەكىللەرنى نورماللاشتۇرىدۇ. NFKC ماسلىشىش شەكىللىرىنىمۇ ئالماشتۇرىدۇ؛ كۆرۈنۈش ياكى سان ئۆزگىرىشى مۇمكىن.</p>
           <label for="line-endings">قۇر ئاخىرى</label><select id="line-endings"><option value="preserve">ساقلاش · Preserve</option><option value="lf">LF غا ئايلاندۇرۇش · CRLF / CR → LF</option></select>
+          <div class="additional-options" lang="en" dir="ltr">
+            <label for="cleanup-whitespace">Horizontal space <select id="cleanup-whitespace"><option value="preserve">Preserve</option><option value="collapse-horizontal">Collapse to one space</option></select></label>
+            <label for="cleanup-punctuation">Comma, semicolon and question mark <select id="cleanup-punctuation"><option value="preserve">Preserve</option><option value="ascii">Use ASCII forms</option><option value="arabic">Use Arabic forms</option></select></label>
+            <p>These options can change nonbreaking spaces and punctuation in numbers or URLs.</p>
+          </div>
           <div class="cleanup-checks">
             <label><input type="checkbox" data-cleanup="removeDirectionalControls"><span>يۆنىلىش باشقۇرۇش بەلگىلىرىنى ئېلىۋېتىش<small lang="en" dir="ltr">Bidi controls · LRM, RLM, isolates…</small></span></label>
             <label><input type="checkbox" data-cleanup="removeZeroWidthSpace"><span>نۆل كەڭلىكتىكى بوشلۇقنى ئېلىۋېتىش<small lang="en" dir="ltr">ZWSP · U+200B</small></span></label>
@@ -119,14 +191,36 @@
           <div class="diff-box after"><span class="cell-label">كېيىن</span><pre id="diff-after" dir="auto"></pre></div>
           <p id="change-summary" class="change-summary">تېكىست ئۆزگەرمەيدۇ.</p>
           <div class="cleanup-actions"><button class="button primary" type="button" id="apply-cleanup" disabled>ئۆزگىرىشنى قوللىنىش <span aria-hidden="true">↵</span></button><button class="button subtle" type="button" id="undo-cleanup" disabled>قايتۇرۇش</button><button class="text-button" type="button" id="restore-original" disabled>ئەسلىگە قايتۇرۇش</button></div>
+          <details class="search-key" lang="en" dir="ltr">
+            <summary>Search key</summary>
+            <p>Uses NFC, LF line endings and collapsed horizontal spaces. Copying keeps the source intact.</p>
+            <label for="search-key-text">Key preview</label>
+            <textarea id="search-key-text" rows="3" dir="auto" readonly spellcheck="false"></textarea>
+            <button type="button" class="button subtle" id="copy-search-key">Copy search key</button>
+          </details>
           <p class="field-help">ئەسلى نۇسخا — ئەڭ ئاخىرقى قولدا تەھرىرلەش ياكى سىناق يۈكلەشتىن كېيىنكى تېكىست. تازىلاشنى قايتۇرالايسىز؛ قولدا يېڭى تەھرىر قىلسىڭىز بۇ تارىخ يېڭىلىنىدۇ.</p>
         </div>
       </div>
     </section>
 
     <section class="panel export-panel" id="export" aria-labelledby="export-heading">
-      <div class="panel-heading"><div><span class="section-number" aria-hidden="true">05 / REPRODUCE</span><h2 id="export-heading">سىناقنى بىللە ئېلىپ كېتىڭ</h2></div><bdi class="technical-tag" lang="en">HTML · CSS · JSON</bdi></div>
+      <div class="panel-heading"><div><h2 id="export-heading">سىناقنى بىللە ئېلىپ كېتىڭ</h2></div><bdi class="technical-tag" lang="en">HTML · CSS · JSON</bdi></div>
       <div class="export-grid"><div class="export-copy"><p>كىرگۈزگەن تېكىستىڭىزدىن سىناق بېتى، CSS قېلىپى ياكى تولۇق تەكشۈرۈش دوكلاتى ھاسىل قىلىڭ.</p><label for="export-format">چىقىرىش تۈرى</label><select id="export-format"><option value="html">HTML سىناق بېتى</option><option value="json">JSON تەكشۈرۈش دوكلاتى</option><option value="css">CSS قېلىپى</option></select><label class="font-export-option"><input type="checkbox" id="export-font"> HTML / CSS قا تاشقى ALKATIP خەت نۇسخىسىنى قوشۇش</label><p class="field-help">سۈكۈتتە خەت ھۆججىتى ئۇلانمايدۇ. JSON ئەسلى تېكىست ۋە تازىلاش ئالدىن كۆرۈنۈشىنى ئۆز ئىچىگە ئالىدۇ. HTML تېكىستنى بىخەتەر escape قىلىدۇ؛ script قوشۇلمايدۇ.</p><div class="export-actions"><button type="button" class="button primary" id="copy-export">كۆچۈرۈش <span aria-hidden="true">⧉</span></button><button type="button" class="button subtle" id="download-export">چۈشۈرۈش <span aria-hidden="true">↓</span></button></div><p class="field-help" id="export-warning"></p></div><div class="export-source"><label for="export-content" id="export-file-label" lang="en" dir="ltr">uyghur-text-fixture.html</label><textarea id="export-content" class="mono" lang="en" dir="ltr" readonly spellcheck="false" aria-describedby="export-warning"></textarea></div></div>
+    </section>
+    <section class="panel api-panel" id="api-reference" lang="en" dir="ltr" aria-labelledby="api-heading">
+      <h2 id="api-heading">Developer API Reference</h2>
+      <p><code>@uyghurcommunity/text</code> · ESM · Node.js 18+ · TypeScript declarations included</p>
+      <pre><code>import { analyzeText } from './src/index.js';
+
+const result = analyzeText('سالام، دۇنيا!');
+console.log(result.wordCount, result.scripts.script);</code></pre>
+      <dl class="api-reference-list">
+        <div><dt>Unicode and RTL</dt><dd><code>inspectUnicode</code>, <code>segmentGraphemes</code>, <code>visibleText</code>, <code>diffText</code>, <code>escapeHTML</code>, <code>createRTLFixture</code>, <code>createTextReport</code></dd></div>
+        <div><dt>Alphabet and scripts</dt><dd><code>isUyghurLetter</code>, <code>isUyghurVowel</code>, <code>isUyghurConsonant</code>, <code>analyzeCharacters</code>, <code>detectScript</code>, <code>analyzeScripts</code>, <code>isMixedScript</code></dd></div>
+        <div><dt>Tokenization and statistics</dt><dd><code>tokenizeWords</code>, <code>tokenizeSentences</code>, <code>countWords</code>, <code>wordFrequency</code>, <code>analyzeText</code></dd></div>
+        <div><dt>Normalization and validation</dt><dd><code>previewCleanup</code>, <code>normalizeUyghur</code>, <code>normalizeWhitespace</code>, <code>normalizePunctuation</code>, <code>createSearchKey</code>, <code>validateUyghur</code>, <code>getTextDiagnostics</code></dd></div>
+      </dl>
+      <p><a href="docs/api.md">Full API contracts</a> · <a href="docs/examples.md">Browser, Node.js, TypeScript and Next.js examples</a></p>
     </section>
     <p class="page-status" role="status" aria-live="polite" aria-atomic="true" id="page-status">تەييار. تېكىست مۇلازىمېتىرغا يوللانمايدۇ.</p>
     <noscript><p class="noscript-message">بۇ يەرلىك قورال JavaScript تەلەپ قىلىدۇ. بەت ھېچقانداق تېكىستنى يوللىمايدۇ؛ تەكشۈرۈش ۋە ئېكسپورت ئۈچۈن JavaScript نى قوزغىتىڭ.</p></noscript>
