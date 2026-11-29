@@ -13,7 +13,7 @@
 <body class="alkatip-basma">
   <a class="skip-link" href="#workbench">تېكىست تەھرىرلىگۈچكە ئۆتۈش</a>
   <header class="site-header page-width">
-    <a class="brand" href="./" aria-label="ئۇيغۇرچە تېكىست تەجرىبىخانىسى">
+    <a class="brand" href="./">
       <span class="brand-mark" aria-hidden="true">ئ<span>+</span></span>
       <span>ئۇيغۇرچە تېكىست<small lang="en" dir="ltr">TEXT / WORKBENCH</small></span>
     </a>
@@ -96,9 +96,9 @@
           <button type="button" role="tab" id="tab-invisibles" aria-controls="invisibles-pane" aria-selected="false" tabindex="-1" data-view="invisibles">كۆرۈنمەس ئىزلار</button>
           <button type="button" role="tab" id="tab-graphemes" aria-controls="graphemes-pane" aria-selected="false" tabindex="-1" data-view="graphemes">گرافېما</button>
         </div>
-        <div class="inspection-pane" role="tabpanel" id="characters-pane" aria-labelledby="tab-characters" tabindex="0"><div class="table-scroll"><table><caption class="sr-only">ھەرپلەر، Unicode كود نۇقتىلىرى ۋە UTF-16 ئورنى</caption><thead><tr><th>ھەرپ</th><th lang="en">Unicode</th><th>ئورۇن</th><th>تۈرى</th></tr></thead><tbody id="characters-body"></tbody></table></div></div>
-        <div class="inspection-pane" role="tabpanel" id="invisibles-pane" aria-labelledby="tab-invisibles" tabindex="0" hidden><p class="field-help">بوشلۇق، يۆنىلىش ۋە يوشۇرۇن بەلگىلەر قەۋس ئىچىدە كۆرسىتىلىدۇ. بۇ پەقەت چۈشەندۈرۈش كۆرۈنۈشى.</p><pre class="visible-preview" id="visible-preview" dir="auto"></pre><div class="invisible-summary" id="invisible-summary"></div></div>
-        <div class="inspection-pane" role="tabpanel" id="graphemes-pane" aria-labelledby="tab-graphemes" tabindex="0" hidden><p class="field-help">بىر گرافېما بىر قانچە كود نۇقتىسىدىن تۈزۈلۈشى مۇمكىن. بۇ ھەرپنىڭ ئېكراندىكى كەڭلىكى ئەمەس.</p><div class="grapheme-grid" id="grapheme-grid"></div></div>
+        <div class="inspection-pane" role="tabpanel" id="characters-pane" aria-labelledby="tab-characters"><div class="table-scroll" tabindex="0" role="region" aria-labelledby="tab-characters"><table><caption class="sr-only">ھەرپلەر، Unicode كود نۇقتىلىرى ۋە UTF-16 ئورنى</caption><thead><tr><th>ھەرپ</th><th lang="en">Unicode</th><th>ئورۇن</th><th>تۈرى</th></tr></thead><tbody id="characters-body"></tbody></table></div></div>
+        <div class="inspection-pane" role="tabpanel" id="invisibles-pane" aria-labelledby="tab-invisibles" tabindex="0" hidden><p class="field-help">بوشلۇق، يۆنىلىش ۋە يوشۇرۇن بەلگىلەر قەۋس ئىچىدە كۆرسىتىلىدۇ. بۇ پەقەت چۈشەندۈرۈش كۆرۈنۈشى.</p><pre class="visible-preview" id="visible-preview" dir="auto" tabindex="0" aria-labelledby="tab-invisibles"></pre><div class="invisible-summary" id="invisible-summary"></div></div>
+        <div class="inspection-pane" role="tabpanel" id="graphemes-pane" aria-labelledby="tab-graphemes" tabindex="0" hidden><p class="field-help">بىر گرافېما بىر قانچە كود نۇقتىسىدىن تۈزۈلۈشى مۇمكىن. بۇ ھەرپنىڭ ئېكراندىكى كەڭلىكى ئەمەس.</p><div class="grapheme-grid" id="grapheme-grid" tabindex="0" role="region" aria-labelledby="tab-graphemes"></div></div>
         <p class="inspection-note" id="inspection-note">تەھلىل تەييارلىنىۋاتىدۇ…</p>
       </section>
     </div>
@@ -168,7 +168,8 @@
         <form id="cleanup-options" class="cleanup-options">
           <label for="normalization">Unicode نورماللاشتۇرۇش</label><select id="normalization"><option value="none">ئۆزگەرتمەسلىك · None</option><option value="NFC">NFC · Canonical composition</option><option value="NFKC">NFKC · Compatibility composition</option></select>
           <p class="field-help" id="normalization-help">NFC بىر مەنىدىكى بىرلەشمە شەكىللەرنى نورماللاشتۇرىدۇ. NFKC ماسلىشىش شەكىللىرىنىمۇ ئالماشتۇرىدۇ؛ كۆرۈنۈش ياكى سان ئۆزگىرىشى مۇمكىن.</p>
-          <label for="line-endings">قۇر ئاخىرى</label><select id="line-endings"><option value="preserve">ساقلاش · Preserve</option><option value="lf">LF غا ئايلاندۇرۇش · CRLF / CR → LF</option></select>
+          <label for="line-endings">قۇر ئاخىرى</label><select id="line-endings" aria-describedby="editor-line-endings"><option value="preserve">ساقلاش · Preserve</option><option value="lf">LF غا ئايلاندۇرۇش · CRLF / CR → LF</option></select>
+          <p class="field-help" id="editor-line-endings" lang="en" dir="ltr">The browser editor exposes line endings as LF. Use the SDK with a raw string to inspect or convert CRLF and CR.</p>
           <div class="additional-options" lang="en" dir="ltr">
             <label for="cleanup-whitespace">Horizontal space <select id="cleanup-whitespace"><option value="preserve">Preserve</option><option value="collapse-horizontal">Collapse to one space</option></select></label>
             <label for="cleanup-punctuation">Comma, semicolon and question mark <select id="cleanup-punctuation"><option value="preserve">Preserve</option><option value="ascii">Use ASCII forms</option><option value="arabic">Use Arabic forms</option></select></label>

@@ -61,11 +61,18 @@ function displayText(text, showSpaces = false) {
 }
 
 function sourceRange(index, end, selectRange) {
-  const button = element('button', `${index}–${end}`, 'range-button mono');
+  const range = `${index}–${end}`;
+  const button = element('button', range, 'range-button mono');
   button.type = 'button';
-  button.setAttribute('aria-label', `Select UTF-16 range ${index} to ${end}`);
+  button.setAttribute('aria-label', `Select UTF-16 range ${range}`);
   button.addEventListener('click', () => selectRange(index, end));
   return button;
+}
+
+function uyghurGlyph(text) {
+  const glyph = displayText(text);
+  glyph.lang = 'ug';
+  return glyph;
 }
 
 function renderAlphabet(text) {
@@ -74,8 +81,8 @@ function renderAlphabet(text) {
   const alphabet = Object.values(UYGHUR_ALPHABET).map((entry) => ({ ...entry, count: frequency.get(entry.character) ?? 0 }));
   const filter = byId('alphabet-filter').value;
   const rows = alphabet.filter(({ kind }) => filter === 'all' || kind === filter).map(({ character, kind, standalone, count }) => [
-    displayText(character), 'U+' + character.codePointAt(0).toString(16).toUpperCase().padStart(4, '0'),
-    ALPHABET_LABELS[kind], displayText(standalone), String(count),
+    uyghurGlyph(character), 'U+' + character.codePointAt(0).toString(16).toUpperCase().padStart(4, '0'),
+    ALPHABET_LABELS[kind], uyghurGlyph(standalone), String(count),
   ]);
   const { vowels, consonants, hamzaCarriers, otherArabicLetters } = characters.counts;
   byId('alphabet-result').replaceChildren(
@@ -166,27 +173,37 @@ const TOOLS = { alphabet: renderAlphabet, scripts: renderScripts, validator: ren
 export function mountAnalysisTools({ getText, selectRange, download }) {
   let tool = 'alphabet';
   let result;
+  let copyRequest = 0;
   const status = byId('analysis-status');
   const fallback = byId('analysis-fallback');
   const field = byId('analysis-json');
 
   function render() {
+    copyRequest++;
     result = TOOLS[tool](getText(), selectRange);
     fallback.hidden = true;
     field.value = '';
     status.textContent = '';
   }
-  const selectTool = bindTabs(byId('analysis-tabs'), (id) => {
-    tool = id;
-    render();
-  });
   const navigation = byId('tool-nav');
-  const selectFromHash = () => {
-    const id = location.hash.slice(1);
+  function markLocation(id) {
     for (const link of navigation.querySelectorAll('a')) {
       if (link.hash.slice(1) === id) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     }
+  }
+  const selectTool = bindTabs(byId('analysis-tabs'), (id, fromTab) => {
+    if (fromTab) {
+      history.replaceState(history.state, '', `#${id}`);
+      markLocation(id);
+    }
+    if (tool === id) return;
+    tool = id;
+    render();
+  });
+  const selectFromHash = () => {
+    const id = location.hash.slice(1);
+    markLocation(id);
     if (Object.hasOwn(TOOLS, id)) {
       if (id !== tool) selectTool(id);
       byId(id).scrollIntoView();
@@ -194,6 +211,7 @@ export function mountAnalysisTools({ getText, selectRange, download }) {
   };
   window.addEventListener('hashchange', selectFromHash);
   navigation.addEventListener('click', (event) => {
+    if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const link = event.target.closest('a');
     if (link) selectTool(link.hash.slice(1));
   });
@@ -202,16 +220,23 @@ export function mountAnalysisTools({ getText, selectRange, download }) {
   }
   const json = () => JSON.stringify({ tool, result }, null, 2);
   byId('copy-analysis').addEventListener('click', async () => {
+    const request = ++copyRequest;
+    const focused = document.activeElement;
     const text = json();
     try {
       await navigator.clipboard.writeText(text);
-      status.textContent = 'Results copied.';
+      if (request === copyRequest) status.textContent = 'Results copied.';
     } catch {
+      if (request !== copyRequest) return;
       fallback.hidden = false;
       field.value = text;
-      field.focus();
-      field.select();
-      status.textContent = 'Results selected for manual copying.';
+      if (document.activeElement === focused) {
+        field.focus();
+        field.select();
+        status.textContent = 'Results selected for manual copying.';
+      } else {
+        status.textContent = 'Clipboard unavailable. Select the JSON to copy it manually.';
+      }
     }
   });
   byId('download-analysis').addEventListener('click', () => {

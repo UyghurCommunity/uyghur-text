@@ -9,7 +9,7 @@ export function element(tag, text, className) {
 
 export function bindTabs(tablist, onChange = () => {}) {
   const tabs = Array.from(tablist.querySelectorAll('[role=tab]'));
-  function activate(tab, focus = false) {
+  function activate(tab, { focus = false, fromTab = false } = {}) {
     for (const item of tabs) {
       const selected = tab === item;
       item.setAttribute('aria-selected', String(selected));
@@ -17,9 +17,9 @@ export function bindTabs(tablist, onChange = () => {}) {
       byId(item.getAttribute('aria-controls')).hidden = !selected;
     }
     if (focus) tab.focus();
-    onChange(tab.getAttribute('aria-controls'));
+    onChange(tab.getAttribute('aria-controls'), fromTab);
   }
-  for (const tab of tabs) tab.addEventListener('click', () => activate(tab));
+  for (const tab of tabs) tab.addEventListener('click', () => activate(tab, { fromTab: true }));
   tablist.addEventListener('keydown', (event) => {
     const index = tabs.indexOf(event.target);
     if (index < 0) return;
@@ -31,7 +31,7 @@ export function bindTabs(tablist, onChange = () => {}) {
     if (event.key === 'End') next = tabs.length - 1;
     if (next !== undefined) {
       event.preventDefault();
-      activate(tabs[next], true);
+      activate(tabs[next], { focus: true, fromTab: true });
     }
   });
   return (id) => {

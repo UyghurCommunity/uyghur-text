@@ -2,19 +2,21 @@ import { requireText } from './internal.js';
 
 export const UYGHUR_HAMZA = 'ئ';
 export const UYGHUR_VOWELS = Object.freeze([...'اەوۇۆۈېى']);
-export const UYGHUR_CONSONANTS = Object.freeze([...'بپتجچخدرزژسشغفقكگڭلمنھۋي']);
+const LETTER_ORDER = 'اەبپتجچخدرزژسشغفقكگڭلمنھئوۇۆۈۋېىي';
 
 // The modern Arabic-script repertoire, with a separate entry for the hamza carrier.
 // Sources and encoding conventions are documented in docs/api.md.
-export const UYGHUR_ALPHABET = Object.freeze(Object.fromEntries(
-  [...'اەبپتجچخدرزژسشغفقكگڭلمنھئوۇۆۈۋېىي'].map((character) => {
-    const kind = character === UYGHUR_HAMZA ? 'hamza'
-      : UYGHUR_VOWELS.includes(character) ? 'vowel' : 'consonant';
-    return [character, Object.freeze({
-      character, kind, standalone: kind === 'vowel' ? UYGHUR_HAMZA + character : character,
-    })];
-  }),
-));
+const entries = Array.from(LETTER_ORDER, (character) => {
+  const kind = character === UYGHUR_HAMZA ? 'hamza'
+    : UYGHUR_VOWELS.includes(character) ? 'vowel' : 'consonant';
+  return [character, Object.freeze({
+    character, kind, standalone: kind === 'vowel' ? UYGHUR_HAMZA + character : character,
+  })];
+});
+export const UYGHUR_ALPHABET = Object.freeze(Object.setPrototypeOf(Object.fromEntries(entries), null));
+export const UYGHUR_CONSONANTS = Object.freeze(
+  Object.values(UYGHUR_ALPHABET).filter(({ kind }) => kind === 'consonant').map(({ character }) => character),
+);
 
 export function isUyghurLetter(character) {
   requireText(character, 'character');

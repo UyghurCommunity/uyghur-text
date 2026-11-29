@@ -8,7 +8,7 @@ Text and character arguments are strings. Invalid option types, values and unkno
 
 | Export | Contract |
 | --- | --- |
-| `UYGHUR_ALPHABET` | Frozen map from a base code point to a frozen `{ character, kind, standalone }` entry. The repertoire has 8 vowel bases, 24 consonants and the hamza carrier. A vowel's standalone form is the carrier followed by the vowel base. |
+| `UYGHUR_ALPHABET` | Frozen map from a base code point to a frozen `{ character, kind, standalone }` entry. The repertoire has 8 vowel bases, 24 consonants and the hamza carrier. A vowel's standalone form is the carrier followed by the vowel base. Missing keys return `undefined`. |
 | `UYGHUR_VOWELS`, `UYGHUR_CONSONANTS`, `UYGHUR_HAMZA` | Frozen arrays of base vowels and consonants, and the hamza carrier string `ئ` (U+0626). |
 | `isUyghurLetter(character)` | Tests exact membership in the map, including the carrier. Empty strings, multicode-point strings and presentation forms return false. |
 | `isUyghurVowel(character)`, `isUyghurConsonant(character)` | Test exact membership in the corresponding class. The carrier has its own class. |
@@ -16,7 +16,7 @@ Text and character arguments are strings. Invalid option types, values and unkno
 
 Counts include `codePoints`, `uyghurLetters`, `vowels`, `consonants`, `hamzaCarriers`, `arabicScript`, `otherArabicLetters`, and `arabicMarks`. `arabicScript` uses the primary Unicode Script property. `otherArabicLetters` counts letters outside the repertoire with Arabic in Script_Extensions. `arabicMarks` uses Script_Extensions to include shared combining marks. These classifications overlap, and letters in the Uyghur repertoire can also occur in other languages.
 
-The base repertoire uses the modern Arabic-script alphabet charted by BGN/PCGN and Unicode CLDR. The vowel sequences use yeh with hamza above followed by the intended base, as documented in the WG2 proposal, including `ئە` (U+0626 U+06D5). The proposal documents encoding conventions. It is cited independently of the status of its proposed named sequences. [BGN/PCGN agreement](https://assets.publishing.service.gov.uk/media/65f317e99d99de001d03df0c/Uyghur_romanization.pdf) · [Unicode CLDR Uyghur exemplars](https://unicode.org/cldr/charts/42/summary/ug.html) · [ISO/IEC WG2 N4218](https://www.unicode.org/wg2/docs/n4218.pdf)
+The base repertoire uses the modern Arabic-script alphabet charted by BGN/PCGN and Unicode CLDR. The vowel sequences use yeh with hamza above followed by the intended base, as documented in the WG2 proposal, including `ئە` (U+0626 U+06D5) and `ئى` (U+0626 U+0649). The source tables disagree on the numeric codes for these bases. The implementation uses the nominal Unicode sequences corroborated by the compatibility decompositions of U+FBEC and U+FBF9. The WG2 proposal describes the orthography independently of the status of its proposed named sequences. [BGN/PCGN agreement](https://assets.publishing.service.gov.uk/media/65f317e99d99de001d03df0c/Uyghur_romanization.pdf) · [Unicode CLDR Uyghur exemplars](https://unicode.org/cldr/charts/42/summary/ug.html) · [ISO/IEC WG2 N4218](https://www.unicode.org/wg2/docs/n4218.pdf)
 
 ## Scripts
 
@@ -26,7 +26,7 @@ The base repertoire uses the modern Arabic-script alphabet charted by BGN/PCGN a
 | `analyzeScripts(text)` | Returns `{ script, scripts, mixed, total, counts, distribution }`. `scripts` lists the represented script buckets in Arabic, Latin, Cyrillic, other order. |
 | `isMixedScript(text)` | True when at least two script buckets are represented. |
 
-Every code point is counted once. Unicode General_Category numbers and punctuation take precedence, then the primary Script property determines Arabic, Latin, Cyrillic, other or neutral. Common, Inherited and Unknown fall into neutral, including most emoji, spaces and orphan combining marks. Mixing is computed across the four named buckets, so two scripts within `other` are grouped. `distribution` divides each bucket by all code points and uses fractions between 0 and 1, with zeros for empty text. Arabic script detection does not identify Uyghur as a language.
+Every code point is counted once. Unicode General_Category numbers and punctuation take precedence, then the primary Script property determines Arabic, Latin, Cyrillic, other or neutral. Bidi controls, including Arabic Letter Mark, are neutral for detection. Common, Inherited and Unknown also fall into neutral, including most emoji, spaces and orphan combining marks. Mixing is computed across the four named buckets, so two scripts within `other` are grouped. `distribution` divides each bucket by all code points and uses fractions between 0 and 1, with zeros for empty text. Arabic script detection does not identify Uyghur as a language.
 
 ## Tokenization and statistics
 
@@ -41,16 +41,16 @@ Every code point is counted once. Unicode General_Category numbers and punctuati
 
 `characterCount` and `codePointCount` both count JavaScript string iteration values, including each unpaired surrogate. `utf16Count` is `text.length`. `graphemeCount` counts extended grapheme clusters when available, or is `null` in the fallback. Character frequency counts code points. Unique words use the same exact comparisons as word frequency.
 
-`Intl.Segmenter` provides boundaries based on the runtime's ICU and Unicode data. Word-like tokens consisting of numbers with optional punctuation, marks or formats are classified as `number`. Some numeric-looking strings, such as emoji keycaps, can be classified differently by the engine. The SDK provides Unicode segmentation without morphological analysis or Uyghur-specific sentence parsing. [UAX #29](https://www.unicode.org/reports/tr29/)
+`Intl.Segmenter` provides boundaries based on the runtime's ICU and Unicode data. Word-like tokens consisting of numbers with optional punctuation, marks or formats are classified as `number`. Some numeric-looking strings, such as emoji keycaps, can be classified differently by the engine. For long multiline input, segmentation runs across chunks ending at hard LF boundaries and returns whole-input offsets. Long uninterrupted lines still depend on engine performance. The SDK provides Unicode segmentation without morphological analysis or Uyghur-specific sentence parsing. [UAX #29](https://www.unicode.org/reports/tr29/)
 
-When `Intl.Segmenter` is unavailable, word and sentence mode is `fallback`. The word fallback groups letter and number runs with following marks and joining controls, groups Unicode whitespace, and emits remaining code points separately. The sentence fallback splits on runs of `.`, `!`, `?`, `؟`, `。`, `！`, `？` or `…` with attached closing punctuation and horizontal space, plus CRLF, CR, LF and Unicode line or paragraph separators. Abbreviations, decimals, mixed-script transitions and emoji can yield different boundaries. The grapheme fallback emits one string-iteration value per segment.
+When `Intl.Segmenter` is unavailable, word and sentence mode is `fallback`. The word fallback groups letter and number runs with following marks and joining controls, groups Unicode whitespace, and emits remaining code points separately. The sentence fallback splits on runs of `.`, `!`, `?`, `؟`, `。`, `！`, `？` or `…` with attached closing punctuation and horizontal space, plus CRLF, CR, LF, line tabulation, form feed, next line, line separator and paragraph separator. Abbreviations, decimals, mixed-script transitions and emoji can yield different boundaries. The grapheme fallback emits one string-iteration value per segment.
 
 ## Normalization
 
 | Export | Contract |
 | --- | --- |
 | `previewCleanup(text, options?)` | Legacy preview. Returns `{ original, text, changed, options, changes, diff }`. Defaults to a no-op. |
-| `normalizeUyghur(text, options?)` | Same preview structure with two additional options, `whitespace: 'preserve' \| 'collapse-horizontal'` and `punctuation: 'preserve' \| 'ascii' \| 'arabic'`. Both default to preserve. |
+| `normalizeUyghur(text, options?)` | Same preview structure with two additional options, `whitespace: 'preserve' \| 'collapse-horizontal'` and `punctuation: 'preserve' \| 'ascii' \| 'arabic'`. Both default to preserve. An explicit `undefined` selects the default for an optional property. |
 | `normalizeWhitespace(text)` | Replaces each run of tabs or Unicode space separators with one ASCII space. Retains line breaks, BOM and other format controls. |
 | `normalizePunctuation(text, style?)` | Converts only comma, semicolon and question mark between their ASCII and Arabic forms. Defaults to `preserve`. |
 | `createSearchKey(text, options?)` | Defaults to NFC, CR/CRLF → LF, horizontal whitespace collapse and Unicode White_Space trimming at the edges. Optional `normalization: 'NFKC'`, `lowercase: true` and `punctuation` alter the key. |

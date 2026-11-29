@@ -11,7 +11,7 @@ function sync() {
   instrument.dataset.motion = !stopped && inView && !document.hidden ? 'playing' : 'paused';
   toggle.disabled = disabled;
   toggle.setAttribute('aria-pressed', String(stopped));
-  toggle.setAttribute('aria-label', stopped ? 'ھەرىكەتنى قوزغىتىش' : 'ھەرىكەتنى توختىتىش');
+  toggle.setAttribute('aria-label', disabled ? 'ئاز ھەرىكەت' : stopped ? 'ھەرىكەتنى قوزغىتىش' : 'ھەرىكەتنى توختىتىش');
   toggle.firstElementChild.textContent = stopped ? '▶' : 'Ⅱ';
   label.textContent = disabled ? 'ئاز ھەرىكەت' : stopped ? 'قوزغىتىش' : 'توختىتىش';
 }

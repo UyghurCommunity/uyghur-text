@@ -5,7 +5,7 @@ import {
   isUyghurLetter, isUyghurVowel, isUyghurConsonant, analyzeCharacters,
   detectScript, analyzeScripts, isMixedScript, tokenizeWords, tokenizeSentences, countWords, wordFrequency,
   normalizeUyghur, normalizeWhitespace, normalizePunctuation, createSearchKey, getTextDiagnostics, validateUyghur,
-  analyzeText, createTextReport, DIRECTIONAL_CONTROLS,
+  analyzeText, createTextReport, DIRECTIONAL_CONTROLS, segmentGraphemes, previewCleanup,
 } from '@uyghurcommunity/text';
 
 function assertOffsets(text, tokens) {
@@ -42,7 +42,13 @@ test('the Uyghur Arabic alphabet contains 32 base letters and a separate hamza c
   assert.equal(isUyghurLetter(UYGHUR_HAMZA), true);
   assert.equal(isUyghurVowel(UYGHUR_HAMZA), false);
   assert.equal(isUyghurConsonant(UYGHUR_HAMZA), false);
-  for (const c of ['', 'ء', 'ة', 'ذ', 'ی', 'ک', 'ﻻ', 'ئا', 'toString']) assert.equal(isUyghurLetter(c), false);
+  for (const c of ['', 'ء', 'ة', 'ذ', 'ی', 'ک', 'ﻻ', 'ئا', 'toString', 'constructor', '__proto__']) {
+    assert.equal(UYGHUR_ALPHABET[c], undefined);
+    assert.equal(isUyghurLetter(c), false);
+  }
+  // Unicode compatibility decompositions corroborate the nominal encoded vowel bases.
+  assert.equal(UYGHUR_ALPHABET['ە'].standalone, '\uFBEC'.normalize('NFKC'));
+  assert.equal(UYGHUR_ALPHABET['ى'].standalone, '\uFBF9'.normalize('NFKC'));
 });
 
 test('alphabet analysis distinguishes repertoire, Arabic letters, and Arabic marks', () => {
@@ -68,6 +74,16 @@ test('script distribution uses disjoint code point buckets and ignores punctuati
   assert.equal(detectScript('١٢، 123? 👋🏽'), 'neutral');
   assert.equal(isMixedScript('ئۇيغۇر، 123!'), false);
   assert.equal(isMixedScript('ئۇيغۇر · Uyghur'), true);
+});
+
+test('bidi controls are neutral script evidence and still retain their diagnostic', () => {
+  const controls = Object.keys(DIRECTIONAL_CONTROLS).join('');
+  assert.equal(analyzeScripts(controls).counts.neutral, controls.length);
+  assert.equal(detectScript('\u061CABC'), 'latin');
+  assert.deepEqual(getTextDiagnostics('A\u061C', { expectedScripts: ['latin'] }).map(({ code, index }) => [code, index]), [
+    ['INVISIBLE_CHARACTER', 1],
+  ]);
+  assert.equal(normalizeUyghur(controls).text, controls);
 });
 
 test('word tokens preserve the full input, classification, punctuation, and UTF-16 ranges', () => {
@@ -98,6 +114,27 @@ test('sentence tokens include end punctuation and retain original UTF-16 coordin
   ]);
 });
 
+test('long multiline segmentation matches whole-input Intl boundaries and offsets', () => {
+  const text = 'Dr. ئ\u200cا 1.23 ❤️‍🔥 e\u0301🇺🇳\r\n ສະບາຍດີ 日本語。\n\n'.repeat(400) + '\ud800';
+  const locale = 'en-u-ss-standard';
+  const stripKind = ({ segment, index, end }) => ({ segment, index, end });
+  const tokenize = [
+    ['grapheme', (input) => segmentGraphemes(input, { locale }).segments],
+    ['word', (input) => tokenizeWords(input, { locale }).tokens.map(stripKind)],
+    ['sentence', (input) => tokenizeSentences(input, { locale }).tokens],
+  ];
+  for (const [granularity, tokens] of tokenize) {
+    const expected = Array.from(new Intl.Segmenter(locale, { granularity }).segment(text), ({ segment, index }) => ({
+      segment, index, end: index + segment.length,
+    }));
+    const filtered = granularity === 'sentence' ? expected.filter(({ segment }) => !/^\p{White_Space}+$/u.test(segment)) : expected;
+    assert.deepEqual(tokens(text), filtered, granularity);
+  }
+  const preview = normalizeUyghur(text, { normalization: 'NFC' });
+  assert.equal(preview.diff.prefix + preview.diff.removed + preview.diff.suffix, text);
+  assert.equal(preview.diff.prefix + preview.diff.added + preview.diff.suffix, text.normalize('NFC'));
+});
+
 test('fallback exposes lower fidelity word, sentence, and grapheme segmentation', () => {
   const segmenter = Intl.Segmenter;
   try {
@@ -112,6 +149,9 @@ test('fallback exposes lower fidelity word, sentence, and grapheme segmentation'
     assert.equal(sentences.mode, 'fallback');
     assertOffsets(text, sentences.tokens);
     assert.deepEqual(sentences.tokens.map(({ segment }) => segment), ['😀 ئ\u200cا؟ ', 'e\u0301\r\n', 'Done!', '\ud800']);
+    const lines = 'ئا\vب\fت\u0085ج';
+    assert.deepEqual(tokenizeSentences(lines).tokens.map(({ segment }) => segment), ['ئا\v', 'ب\f', 'ت\u0085', 'ج']);
+    assertOffsets(lines, tokenizeSentences(lines).tokens);
     assert.equal(countWords(text), 3);
     const stats = analyzeText(text);
     assert.equal(stats.graphemeCount, null);
@@ -140,6 +180,15 @@ test('normalization preserves source, hamza, marks, and joining controls unless 
   assert.equal(preview.diff.prefix + preview.diff.added + preview.diff.suffix, preview.text);
   assert.equal(normalizeUyghur('ﯪ ﻻ ①', { normalization: 'NFKC' }).text, 'ئا لا 1');
   assert.equal(normalizeUyghur('ئ\u0654\u200b\u200c\u200d', { removeZeroWidthSpace: true, removeJoiningControls: true }).text, 'ئ\u0654');
+});
+
+test('optional normalization options accept undefined without changing legacy cleanup validation', () => {
+  const text = 'ئ\u200b\u200c  e\u0301';
+  assert.deepEqual(normalizeUyghur(text, {
+    normalization: undefined, lineEndings: undefined, removeZeroWidthSpace: undefined,
+    removeJoiningControls: undefined, whitespace: undefined, punctuation: undefined,
+  }), normalizeUyghur(text));
+  assert.throws(() => previewCleanup(text, { removeJoiningControls: undefined }), TypeError);
 });
 
 test('whitespace, punctuation and search keys have explicit narrow transformations', () => {
