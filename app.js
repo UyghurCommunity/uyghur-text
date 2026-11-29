@@ -18,6 +18,7 @@ const samples = Object.freeze({
 let direction = 'rtl';
 let keyboard = null;
 let keyboardLoading = false;
+let copyRequest = 0;
 let exported = { text: '', filename: '', mime: '' };
 const objectURLs = new Set();
 const VIEW_LIMIT = 240;
@@ -85,8 +86,7 @@ function renderGraphemes(inspection) {
   if (!inspection.graphemes.length) fragment.append(element('p', 'ھازىرچە تېكىست يوق.', 'field-help'));
   $('grapheme-grid').replaceChildren(fragment);
 }
-function renderInspection(text) {
-  const inspection = inspectUnicode(text, { limit: VIEW_LIMIT });
+function renderInspection(text, inspection = inspectUnicode(text, { limit: VIEW_LIMIT })) {
   const { counts } = inspection;
   $('codepoint-count').textContent = counts.codePoints.toLocaleString('en');
   $('grapheme-count').textContent = counts.graphemes === null ? 'N/A' : counts.graphemes.toLocaleString('en');
@@ -136,6 +136,7 @@ function renderCleanup() {
   $('undo-cleanup').disabled = !snapshot.canUndo;
   $('restore-original').disabled = !snapshot.canRestore;
   $('normalization-help').classList.toggle('option-caution', $('normalization').value === 'NFKC');
+  return preview;
 }
 function renderPreview(text) {
   source.dir = direction;
@@ -145,33 +146,43 @@ function renderPreview(text) {
   $('mixed-text-preview').textContent = excerpt(text, 1800);
   $('preview-direction').textContent = `dir="${direction}"`;
 }
-function renderExport() {
+function renderExport(preview) {
   const text = state.snapshot().text;
-  const fixture = createRTLFixture(text, { direction, includeFontFace: $('export-font').checked });
   const format = $('export-format').value;
+  const includeFontFace = $('export-font').checked;
+  let inspection;
+  let warning;
   if (format === 'json') {
     const report = createTextReport(text, { direction, cleanup: cleanupOptions(), limit: VIEW_LIMIT });
+    inspection = report.inspection;
     const options = normalizationOptions();
     if (options.whitespace !== 'preserve' || options.punctuation !== 'preserve') {
-      report.normalizationPreview = state.preview(options);
+      report.normalizationPreview = preview ?? state.preview(options);
     }
     exported = { text: JSON.stringify(report, null, 2), filename: 'uyghur-text-report.json', mime: 'application/json;charset=utf-8' };
-  } else if (format === 'css') {
-    exported = { text: fixture.css, filename: 'uyghur-text-fixture.css', mime: 'text/css;charset=utf-8' };
+    warning = 'دوكلات ئەسلى تېكىستنى ئۆز ئىچىگە ئالىدۇ. ئورتاقلىشىشتىن بۇرۇن مەزمۇننى ئۆزىڭىز تەكشۈرۈڭ.';
   } else {
-    exported = { text: fixture.document, filename: 'uyghur-text-fixture.html', mime: 'text/html;charset=utf-8' };
+    const fixture = createRTLFixture(format === 'css' ? '' : text, { direction, includeFontFace });
+    exported = format === 'css'
+      ? { text: fixture.css, filename: 'uyghur-text-fixture.css', mime: 'text/css;charset=utf-8' }
+      : { text: fixture.document, filename: 'uyghur-text-fixture.html', mime: 'text/html;charset=utf-8' };
+    warning = format === 'html'
+      ? 'تولۇق HTML بېتىنى چۈشۈرۈپ توركۆرگۈچتە ئاچالايسىز. خەت ئۇلىنىشى قوشۇلمىدى.'
+      : 'خەت ئۇلىنىشى قوشۇلمىدى.';
+    if (includeFontFace) warning = 'خەت نۇسخىسى تاشقى مۇلازىمەتتىن يۈكلىنىدۇ؛ تېكىست يوللانمايدۇ.';
+    if (fixture.warnings.length) warning = 'NUL ياكى جۈپسىز surrogate HTML دا U+FFFD غا ئايلىنىدۇ. ئەسلى قىممەت ئۈچۈن JSON نى ئىشلىتىڭ.';
   }
   $('export-content').value = exported.text;
   $('export-file-label').textContent = exported.filename;
   $('export-font').disabled = format === 'json';
-  $('export-warning').textContent = format === 'json'
-    ? 'دوكلات ئەسلى تېكىستنى ئۆز ئىچىگە ئالىدۇ. ئورتاقلىشىشتىن بۇرۇن مەزمۇننى ئۆزىڭىز تەكشۈرۈڭ.'
-    : fixture.warnings.length ? 'NUL ياكى جۈپسىز surrogate HTML دا U+FFFD غا ئايلىنىدۇ. ئەسلى قىممەت ئۈچۈن JSON نى ئىشلىتىڭ.'
-    : $('export-font').checked ? 'خەت نۇسخىسى تاشقى مۇلازىمەتتىن يۈكلىنىدۇ؛ تېكىست يوللانمايدۇ.' : 'تولۇق HTML بېتىنى چۈشۈرۈپ توركۆرگۈچتە ئاچالايسىز. خەت ئۇلىنىشى قوشۇلمىدى.';
+  $('export-warning').textContent = warning;
+  return inspection;
 }
 function render() {
   const text = state.snapshot().text;
-  renderInspection(text); renderPreview(text); renderCleanup(); renderExport();
+  const preview = renderCleanup();
+  renderInspection(text, renderExport(preview));
+  renderPreview(text);
   $('search-key-text').value = createSearchKey(text);
   renderAnalysis();
 }
@@ -192,7 +203,10 @@ document.querySelectorAll('input[name=direction]').forEach((radio) => radio.addE
   announce(`يۆنىلىش ${direction.toUpperCase()} قىلىندى. تېكىست ئۆزگەرمىدى.`);
 }));
 $('cleanup-options').addEventListener('submit', (event) => event.preventDefault());
-$('cleanup-options').addEventListener('change', () => { renderCleanup(); renderExport(); });
+$('cleanup-options').addEventListener('change', () => {
+  const preview = renderCleanup();
+  if ($('export-format').value === 'json') renderExport(preview);
+});
 $('apply-cleanup').addEventListener('click', () => {
   const { preview, state: snapshot } = state.apply(normalizationOptions());
   commitSource(snapshot, preview.changed ? 'ئالدىن كۆرۈلگەن ئۆزگىرىش قوللىنىلدى. قايتۇرۇش ياكى ئەسلىگە قايتۇرۇش مۇمكىن.' : 'ئۆزگىرىش يوق.');
@@ -224,11 +238,14 @@ $('physical-mapping').addEventListener('change', () => {
 });
 
 async function copyText(text, fallbackTarget) {
+  const request = ++copyRequest;
+  const focused = document.activeElement;
   try {
     if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
     await navigator.clipboard.writeText(text);
-    announce('كۆچۈرۈلدى.');
+    if (request === copyRequest && fallbackTarget.value === text) announce('كۆچۈرۈلدى.');
   } catch {
+    if (request !== copyRequest || fallbackTarget.value !== text || document.activeElement !== focused) return;
     fallbackTarget.focus(); fallbackTarget.select();
     announce('ئاپتوماتىك كۆچۈرۈش مۇمكىن بولمىدى. تاللانغان تېكىستنى Ctrl+C ياكى Command+C بىلەن كۆچۈرۈڭ.');
   }
@@ -236,8 +253,8 @@ async function copyText(text, fallbackTarget) {
 $('copy-search-key').addEventListener('click', () => copyText($('search-key-text').value, $('search-key-text')));
 $('copy-input').addEventListener('click', () => copyText(state.snapshot().text, source));
 $('copy-export').addEventListener('click', () => copyText(exported.text, $('export-content')));
-$('export-format').addEventListener('change', renderExport);
-$('export-font').addEventListener('change', renderExport);
+$('export-format').addEventListener('change', () => renderExport());
+$('export-font').addEventListener('change', () => renderExport());
 function download(text, filename, mime) {
   const url = URL.createObjectURL(new Blob([text], { type: mime }));
   objectURLs.add(url);

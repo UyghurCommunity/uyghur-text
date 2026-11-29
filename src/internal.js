@@ -24,3 +24,18 @@ export function readDirection(direction = 'auto') {
   if (!['auto', 'rtl', 'ltr'].includes(direction)) throw new TypeError('direction must be auto, rtl, or ltr');
   return direction;
 }
+
+/** Iterate shorter runs across hard LF boundaries to avoid repeated full-input copies on older engines. */
+export function* intlSegments(segmenter, text) {
+  const minimumChunkSize = 8_192;
+  let start = 0;
+  while (start < text.length) {
+    // A break after LF is valid for graphemes, words and sentences, including CRLF.
+    const nextLF = text.indexOf('\n', start + minimumChunkSize - 1);
+    const end = nextLF === -1 ? text.length : nextLF + 1;
+    for (const { segment, index, isWordLike } of segmenter.segment(text.slice(start, end))) {
+      yield { segment, index: start + index, isWordLike };
+    }
+    start = end;
+  }
+}

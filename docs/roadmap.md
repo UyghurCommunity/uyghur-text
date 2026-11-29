@@ -4,7 +4,7 @@
 
 Unicode inspection, Arabic-script repertoire utilities, script distribution, normalization previews, validation, segmentation, text statistics and RTL fixtures are implemented. The SDK supports browser-local processing and Node.js 18+.
 
-The workbench retains the existing Uyghur interface strings. Added interface controls use English and carry `lang="en"`. New example prose in Uyghur should receive a native-speaker review before it is reused as instructional material.
+The workbench retains the existing Uyghur interface strings. Added interface controls use English and carry `lang="en"`. New example prose in Uyghur should receive a native-speaker review before it is reused as instructional material. Review the display order of letters and how the hamza carrier is explained to learners. Acceptance of variant spellings, historical code points and display forms should use corpus fixtures and an explicit policy.
 
 ## Transliteration design for v0.3.0
 

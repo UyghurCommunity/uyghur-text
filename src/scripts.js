@@ -3,6 +3,7 @@ import { requireText } from './internal.js';
 export function scriptCategory(character) {
   if (/\p{Number}/u.test(character)) return 'number';
   if (/\p{Punctuation}/u.test(character)) return 'punctuation';
+  if (/\p{Bidi_Control}/u.test(character)) return 'neutral';
   if (/\p{Script=Arabic}/u.test(character)) return 'arabic';
   if (/\p{Script=Latin}/u.test(character)) return 'latin';
   if (/\p{Script=Cyrillic}/u.test(character)) return 'cyrillic';

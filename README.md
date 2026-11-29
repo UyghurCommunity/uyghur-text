@@ -27,7 +27,7 @@ Open `http://localhost:4173/`. ES modules need HTTP; opening `index.html` with a
 7. Undo cleanup steps or restore the original. Manual editing or sample loading establishes a fresh original and clears the cleanup history. A preview, no-op operation, or failed option does not create history.
 8. Copy or download an HTML test page, CSS recipe, or JSON inspection report. Clipboard failures select the text for manual copy. JSON contains the original text, full counts, the first 240 inspection rows, and an **unapplied** cleanup preview. Selecting extended horizontal space or punctuation options adds a `normalizationPreview` to the workbench JSON export.
 
-The inspector and analysis tables render bounded excerpts. JSON analysis exports retain full token and diagnostic rows. Large visual previews are shortened; source text, counts, cleanup, HTML exports, and report text use the complete input. The diff shows one contiguous changed range with grapheme boundaries, not a minimal line-by-line edit script.
+The inspector and analysis tables render bounded excerpts. JSON analysis exports retain full token and diagnostic rows. Large visual previews are shortened; source text, counts, cleanup, HTML exports, and report text use the complete input. The diff shows one contiguous changed range with grapheme boundaries. The textarea exposes line endings as LF, so editor reports describe the textarea value. Use the SDK on a raw string to inspect or preserve CRLF and CR.
 
 The page does not persist text in local storage, upload it, or load remote JavaScript. Reloading the page discards the session. ALKATIP Basma is the one external presentation resource: it loads from `db.onlinewebfonts.com`; those requests do not contain entered text. Exports omit the font-face link unless explicitly enabled.
 
@@ -102,7 +102,7 @@ console.log(JSON.stringify(report, null, 2));
 | `DIRECTIONAL_CONTROLS` / `INVISIBLE_CHARACTERS` | Frozen code-point-to-label maps. |
 | `FONT_FACE_CSS` | Optional ALKATIP Basma external face declaration, used only when requested in a fixture. |
 
-All text parameters must be strings. Unknown options, invalid enum values, and incorrect types throw; they are not silently ignored. No function mutates its text or options, reads the DOM, accesses a network, or stores global user state.
+All text parameters must be strings. Unknown options, invalid enum values, and incorrect types throw; they are not silently ignored. SDK functions operate on strings in memory and return new values.
 
 ### Inspection semantics
 

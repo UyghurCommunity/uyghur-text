@@ -16,7 +16,7 @@ The static workbench and npm package share native ES modules. Browsers load sour
 
 The site uses one source textarea. `workbench-state.js` stores the current text, baseline and undo history for the session. The original changes after manual edits or sample loads. The normalizer computes an unapplied preview and commits through the existing apply, undo and restore path. `app.js` drives inspection, directions, exports and the optional keyboard. `analysis-tools.js` computes only the selected analysis tool and uses shared accessible tabs in `workbench-dom.js`.
 
-Tables cap visible rows to keep DOM size bounded. Analysis and exports use full input. Large inputs still cost CPU on the main thread and may delay updates. SDK modules are DOM-free and can run in a consumer's Web Worker, if appropriate.
+Tables cap visible rows to keep DOM size bounded. Analysis and exports use full input. Long multiline input is segmented at hard LF boundaries to reduce overhead on older engines. Large inputs still cost CPU on the main thread, especially long uninterrupted lines. SDK modules are DOM-free and can run in a consumer's Web Worker, if appropriate.
 
 User strings are inserted into the DOM via `textContent`, textarea values or text nodes. HTML export uses the explicit escaping routine. The workbench has no application network endpoints, telemetry or storage. The existing external font is fetched as a presentation asset and browser font fallbacks are available.
 

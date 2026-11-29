@@ -1,4 +1,4 @@
-import { requireText, readOptions, readLocale, codePointLabel, isUnpairedSurrogate } from './internal.js';
+import { requireText, readOptions, readLocale, codePointLabel, isUnpairedSurrogate, intlSegments } from './internal.js';
 
 /** Unicode labels here describe code points, not resolved Unicode bidi levels. */
 export const DIRECTIONAL_CONTROLS = Object.freeze({
@@ -31,7 +31,8 @@ function* codePointParts(text) {
 export function graphemeParts(text, locale) {
   const language = readLocale(locale);
   if (typeof Intl.Segmenter === 'function') {
-    return { mode: 'grapheme', parts: new Intl.Segmenter(language, { granularity: 'grapheme' }).segment(text) };
+    const segmenter = new Intl.Segmenter(language, { granularity: 'grapheme' });
+    return { mode: 'grapheme', parts: intlSegments(segmenter, text) };
   }
   return { mode: 'code-point-fallback', parts: codePointParts(text) };
 }
@@ -121,8 +122,8 @@ export function visibleText(text, options) {
 export function diffText(before, after) {
   requireText(before, 'before'); requireText(after, 'after');
   if (before === after) return { changed: false, prefix: before, removed: '', added: '', suffix: '' };
-  const a = segmentGraphemes(before).segments.map((part) => part.segment);
-  const b = segmentGraphemes(after).segments.map((part) => part.segment);
+  const a = Array.from(graphemeParts(before).parts, ({ segment }) => segment);
+  const b = Array.from(graphemeParts(after).parts, ({ segment }) => segment);
   let prefixLength = 0;
   while (prefixLength < a.length && prefixLength < b.length && a[prefixLength] === b[prefixLength]) prefixLength++;
   let suffixLength = 0;

@@ -113,7 +113,8 @@ export function normalizeUyghur(text, requestedOptions) {
   if (!['preserve', 'collapse-horizontal'].includes(whitespace)) {
     throw new TypeError('whitespace must be preserve or collapse-horizontal');
   }
-  const options = { ...cleanupOptions(legacy), whitespace, punctuation: readPunctuation(punctuation) };
+  const cleanup = Object.fromEntries(Object.entries(legacy).filter(([, value]) => value !== undefined));
+  const options = { ...cleanupOptions(cleanup), whitespace, punctuation: readPunctuation(punctuation) };
   const changes = [];
   let result = applyCleanup(text, options, changes);
   if (whitespace === 'collapse-horizontal') result = replaceRuns(result, /[\t\p{Zs}]+/gu, ' ', 'whitespace', changes);

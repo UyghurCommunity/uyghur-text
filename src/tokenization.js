@@ -1,4 +1,4 @@
-import { requireText, readOptions, readLocale } from './internal.js';
+import { requireText, readOptions, readLocale, intlSegments } from './internal.js';
 
 function segmenterFor(text, options, granularity) {
   requireText(text);
@@ -17,7 +17,7 @@ function wordKind(segment, wordLike) {
 
 function* wordParts(text, segmenter) {
   if (segmenter) {
-    for (const { segment, index, isWordLike } of segmenter.segment(text)) {
+    for (const { segment, index, isWordLike } of intlSegments(segmenter, text)) {
       yield { segment, index, end: index + segment.length, kind: wordKind(segment, isWordLike) };
     }
     return;
@@ -38,12 +38,12 @@ export function tokenizeWords(text, options) {
 
 function* sentenceParts(text, segmenter) {
   if (segmenter) {
-    for (const { segment, index } of segmenter.segment(text)) {
+    for (const { segment, index } of intlSegments(segmenter, text)) {
       if (!/^\p{White_Space}+$/u.test(segment)) yield { segment, index, end: index + segment.length };
     }
     return;
   }
-  const separators = /[.!?؟。！？…]+[\p{Pe}\p{Pf}"']*[\t\p{Zs}]*|\r\n|[\r\n\u2028\u2029]/gu;
+  const separators = /[.!?؟。！？…]+[\p{Pe}\p{Pf}"']*[\t\p{Zs}]*|\r\n|[\r\n\v\f\u0085\u2028\u2029]/gu;
   let index = 0;
   for (const match of text.matchAll(separators)) {
     const end = match.index + match[0].length;
