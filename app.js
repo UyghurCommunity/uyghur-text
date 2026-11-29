@@ -1,11 +1,15 @@
-import { inspectUnicode, visibleText, createRTLFixture, createTextReport } from './src/index.js';
+import { inspectUnicode, visibleText, createRTLFixture, createTextReport, createSearchKey } from './src/index.js';
 import { createWorkbenchState } from './workbench-state.js';
 
-const $ = (id) => document.getElementById(id);
+import { byId as $, bindTabs, element } from './workbench-dom.js';
+import { mountAnalysisTools } from './analysis-tools.js';
+
 const source = $('source-text');
 const state = createWorkbenchState(source.value);
 const samples = Object.freeze({
   mixed: 'سالام، دۇنيا!\nئۇيغۇر\u200bچە تېكىست · Uyghur Text\n\u200fhttps://example.com/ug?q=123 · 2026 / 123.45',
+  uyghur: 'سالام، دۇنيا! بۇ ئۇيغۇرچە تېكىست.\nبۈگۈن ھاۋا قانداق؟',
+  scripts: 'ئۇيغۇرچە · Uyghur · ئۇيغۇرчә\nئۇيغۇر، 123 · ١٢٣',
   invisible: 'ئا\u200cنا · س\u200dالام · ئۇيغۇر\u200bچە\n\u2067RTL: سالام\u2069 / \u2066Latin: Hello\u2069\nNBSP:\u00a0بوشلۇق · BOM:\ufeffبەلگە · soft:\u00adbreak',
   normalization: 'Canonical: e\u0301 / é\nھەمزە: ئ · ا\u0654\nCompatibility: \ufefb · ＡＢＣ · ①\nبۇ ئىملا تۈزىتىش ياكى تەرجىمە قورالى ئەمەس.',
   emoji: 'سالام 👋🏽\nFamily: 👨‍👩‍👧‍👦 · Flag: 🇺🇳\nAccent: e\u0301 · Keycap: 1️⃣\nبىر گرافېما ≠ بىر كود نۇقتىسى',
@@ -20,21 +24,28 @@ const VIEW_LIMIT = 240;
 const PREVIEW_LIMIT = 5000;
 
 function announce(message) { $('page-status').textContent = message; }
-function element(tag, text, className) {
-  const node = document.createElement(tag);
-  if (text !== undefined) node.textContent = text;
-  if (className) node.className = className;
-  return node;
-}
 function excerpt(text, limit = PREVIEW_LIMIT) {
-  const points = Array.from(text);
-  return points.length > limit ? points.slice(0, limit).join('') + '\n[…] ئالدىن كۆرۈنۈش قىسقارتىلدى' : text;
+  if (text.length <= limit) return text;
+  let offset = 0;
+  let points = 0;
+  for (const character of text) {
+    if (points === limit) return text.slice(0, offset) + '\n[…] ئالدىن كۆرۈنۈش قىسقارتىلدى';
+    offset += character.length;
+    points++;
+  }
+  return text;
 }
 function cleanupOptions() {
   const options = { normalization: $('normalization').value, lineEndings: $('line-endings').value };
   document.querySelectorAll('[data-cleanup]').forEach((input) => { options[input.dataset.cleanup] = input.checked; });
   return options;
 }
+function normalizationOptions() {
+  return {
+    ...cleanupOptions(), whitespace: $('cleanup-whitespace').value, punctuation: $('cleanup-punctuation').value,
+  };
+}
+
 function renderRows(inspection) {
   const fragment = document.createDocumentFragment();
   for (const row of inspection.rows) {
@@ -105,10 +116,10 @@ function renderDiffLine(target, prefix, changed, suffix, tag) {
 }
 const operationLabels = {
   removeDirectionalControls: 'يۆنىلىش بەلگىسى', removeZeroWidthSpace: 'ZWSP', removeByteOrderMark: 'BOM',
-  removeSoftHyphen: 'يۇمشاق سىزىقچە', removeJoiningControls: 'ئۇلاش بەلگىسى', trim: 'چەت بوشلۇق', lineEndings: 'قۇر ئاخىرى', NFC: 'NFC', NFKC: 'NFKC',
+  removeSoftHyphen: 'يۇمشاق سىزىقچە', removeJoiningControls: 'ئۇلاش بەلگىسى', trim: 'چەت بوشلۇق', lineEndings: 'قۇر ئاخىرى', NFC: 'NFC', NFKC: 'NFKC', whitespace: 'Horizontal spaces', punctuation: 'Punctuation',
 };
 function renderCleanup() {
-  const preview = state.preview(cleanupOptions());
+  const preview = state.preview(normalizationOptions());
   const diff = preview.diff;
   renderDiffLine($('diff-before'), diff.prefix, diff.removed, diff.suffix, 'del');
   renderDiffLine($('diff-after'), diff.prefix, diff.added, diff.suffix, 'ins');
@@ -139,7 +150,12 @@ function renderExport() {
   const fixture = createRTLFixture(text, { direction, includeFontFace: $('export-font').checked });
   const format = $('export-format').value;
   if (format === 'json') {
-    exported = { text: JSON.stringify(createTextReport(text, { direction, cleanup: cleanupOptions(), limit: VIEW_LIMIT }), null, 2), filename: 'uyghur-text-report.json', mime: 'application/json;charset=utf-8' };
+    const report = createTextReport(text, { direction, cleanup: cleanupOptions(), limit: VIEW_LIMIT });
+    const options = normalizationOptions();
+    if (options.whitespace !== 'preserve' || options.punctuation !== 'preserve') {
+      report.normalizationPreview = state.preview(options);
+    }
+    exported = { text: JSON.stringify(report, null, 2), filename: 'uyghur-text-report.json', mime: 'application/json;charset=utf-8' };
   } else if (format === 'css') {
     exported = { text: fixture.css, filename: 'uyghur-text-fixture.css', mime: 'text/css;charset=utf-8' };
   } else {
@@ -156,6 +172,8 @@ function renderExport() {
 function render() {
   const text = state.snapshot().text;
   renderInspection(text); renderPreview(text); renderCleanup(); renderExport();
+  $('search-key-text').value = createSearchKey(text);
+  renderAnalysis();
 }
 function commitSource(snapshot, message) {
   source.value = snapshot.text;
@@ -176,32 +194,13 @@ document.querySelectorAll('input[name=direction]').forEach((radio) => radio.addE
 $('cleanup-options').addEventListener('submit', (event) => event.preventDefault());
 $('cleanup-options').addEventListener('change', () => { renderCleanup(); renderExport(); });
 $('apply-cleanup').addEventListener('click', () => {
-  const { preview, state: snapshot } = state.apply(cleanupOptions());
+  const { preview, state: snapshot } = state.apply(normalizationOptions());
   commitSource(snapshot, preview.changed ? 'ئالدىن كۆرۈلگەن ئۆزگىرىش قوللىنىلدى. قايتۇرۇش ياكى ئەسلىگە قايتۇرۇش مۇمكىن.' : 'ئۆزگىرىش يوق.');
 });
 $('undo-cleanup').addEventListener('click', () => commitSource(state.undo(), 'ئەڭ ئاخىرقى تازىلاش قايتۇرۇلدى.'));
 $('restore-original').addEventListener('click', () => commitSource(state.restoreOriginal(), 'ئەسلى تېكىست ئەسلىگە كەلتۈرۈلدى.'));
 
-const tabs = Array.from(document.querySelectorAll('[role=tab]'));
-function activateTab(tab, focus = false) {
-  for (const item of tabs) {
-    const selected = tab === item;
-    item.setAttribute('aria-selected', String(selected)); item.tabIndex = selected ? 0 : -1;
-    $(item.getAttribute('aria-controls')).hidden = !selected;
-  }
-  if (focus) tab.focus();
-}
-tabs.forEach((tab) => tab.addEventListener('click', () => activateTab(tab)));
-$('inspection-tabs').addEventListener('keydown', (event) => {
-  const index = tabs.indexOf(event.target);
-  if (index < 0) return;
-  let next;
-  if (event.key === 'ArrowLeft') next = (index + 1) % tabs.length;
-  if (event.key === 'ArrowRight') next = (index - 1 + tabs.length) % tabs.length;
-  if (event.key === 'Home') next = 0;
-  if (event.key === 'End') next = tabs.length - 1;
-  if (next !== undefined) { event.preventDefault(); activateTab(tabs[next], true); }
-});
+bindTabs($('inspection-tabs'));
 
 $('keyboard-toggle').addEventListener('click', async () => {
   if (keyboardLoading) return;
@@ -234,22 +233,39 @@ async function copyText(text, fallbackTarget) {
     announce('ئاپتوماتىك كۆچۈرۈش مۇمكىن بولمىدى. تاللانغان تېكىستنى Ctrl+C ياكى Command+C بىلەن كۆچۈرۈڭ.');
   }
 }
+$('copy-search-key').addEventListener('click', () => copyText($('search-key-text').value, $('search-key-text')));
 $('copy-input').addEventListener('click', () => copyText(state.snapshot().text, source));
 $('copy-export').addEventListener('click', () => copyText(exported.text, $('export-content')));
 $('export-format').addEventListener('change', renderExport);
 $('export-font').addEventListener('change', renderExport);
-$('download-export').addEventListener('click', () => {
-  const url = URL.createObjectURL(new Blob([exported.text], { type: exported.mime }));
+function download(text, filename, mime) {
+  const url = URL.createObjectURL(new Blob([text], { type: mime }));
   objectURLs.add(url);
-  const link = element('a'); link.href = url; link.download = exported.filename;
-  document.body.append(link); link.click(); link.remove();
-  // A short, one-shot delay gives browsers time to start the download. No animation timer is used.
+  const link = element('a');
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  // Give browsers time to start the download before releasing the object URL.
   setTimeout(() => { URL.revokeObjectURL(url); objectURLs.delete(url); }, 1000);
+}
+
+$('download-export').addEventListener('click', () => {
+  download(exported.text, exported.filename, exported.mime);
   announce(`${exported.filename} چۈشۈرۈشكە تەييارلاندى.`);
 });
 window.addEventListener('pagehide', (event) => {
   for (const url of objectURLs) URL.revokeObjectURL(url);
   objectURLs.clear();
   if (!event.persisted) keyboard?.destroy();
+});
+const renderAnalysis = mountAnalysisTools({
+  getText: () => state.snapshot().text,
+  selectRange(index, end) {
+    source.focus();
+    source.setSelectionRange(index, end);
+  },
+  download,
 });
 render();

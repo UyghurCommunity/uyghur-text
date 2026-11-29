@@ -46,7 +46,7 @@ export interface RTLFixture {
 }
 export interface TextReport {
   schemaVersion: 1;
-  generator: { name: '@uyghurcommunity/text'; version: '0.1.0' };
+  generator: { name: '@uyghurcommunity/text'; version: '0.2.0' };
   direction: Direction; text: string; inspection: Inspection; cleanupPreview: CleanupPreview;
 }
 export const DIRECTIONAL_CONTROLS: Readonly<Record<string, string>>;
@@ -60,3 +60,94 @@ export function previewCleanup(text: string, options?: CleanupOptions): CleanupP
 export function escapeHTML(text: string): string;
 export function createRTLFixture(text: string, options?: FixtureOptions): RTLFixture;
 export function createTextReport(text: string, options?: { direction?: Direction; cleanup?: CleanupOptions; limit?: number }): TextReport;
+
+export type AlphabetKind = 'vowel' | 'consonant' | 'hamza';
+export interface AlphabetEntry {
+  readonly character: string;
+  readonly kind: AlphabetKind;
+  readonly standalone: string;
+}
+export interface CharacterFrequency { character: string; count: number }
+export interface CharacterAnalysis {
+  counts: {
+    codePoints: number; uyghurLetters: number; vowels: number; consonants: number;
+    hamzaCarriers: number; arabicScript: number; otherArabicLetters: number; arabicMarks: number;
+  };
+  frequency: CharacterFrequency[];
+}
+export const UYGHUR_ALPHABET: Readonly<Partial<Record<string, AlphabetEntry>>>;
+export const UYGHUR_HAMZA: 'ئ';
+export const UYGHUR_VOWELS: readonly string[];
+export const UYGHUR_CONSONANTS: readonly string[];
+export function isUyghurLetter(character: string): boolean;
+export function isUyghurVowel(character: string): boolean;
+export function isUyghurConsonant(character: string): boolean;
+export function analyzeCharacters(text: string): CharacterAnalysis;
+
+export type Script = 'arabic' | 'latin' | 'cyrillic' | 'other';
+export type ScriptCategory = Script | 'number' | 'punctuation' | 'neutral';
+export type DetectedScript = Script | 'neutral' | 'mixed';
+export interface ScriptAnalysis {
+  script: DetectedScript; scripts: Script[]; mixed: boolean; total: number;
+  counts: Record<ScriptCategory, number>;
+  /** Fractions of all code points from 0 to 1. Empty input yields zeros. */
+  distribution: Record<ScriptCategory, number>;
+}
+export function analyzeScripts(text: string): ScriptAnalysis;
+export function detectScript(text: string): DetectedScript;
+export function isMixedScript(text: string): boolean;
+
+export type TokenizationMode = 'intl' | 'fallback';
+export type WordKind = 'word' | 'number' | 'punctuation' | 'whitespace' | 'other';
+export interface WordToken extends Grapheme { kind: WordKind }
+export interface Tokenization<T> { mode: TokenizationMode; tokens: T[] }
+export interface TokenizationOptions { locale?: string }
+export interface WordFrequency { word: string; count: number }
+export function tokenizeWords(text: string, options?: TokenizationOptions): Tokenization<WordToken>;
+export function tokenizeSentences(text: string, options?: TokenizationOptions): Tokenization<Grapheme>;
+export function countWords(text: string, options?: TokenizationOptions): number;
+export function wordFrequency(text: string, options?: TokenizationOptions): WordFrequency[];
+
+export type PunctuationStyle = 'preserve' | 'ascii' | 'arabic';
+export interface NormalizeOptions extends CleanupOptions {
+  whitespace?: 'preserve' | 'collapse-horizontal';
+  punctuation?: PunctuationStyle;
+}
+export interface NormalizationPreview extends Omit<CleanupPreview, 'options' | 'changes'> {
+  options: Required<NormalizeOptions>;
+  changes: { operation: keyof NormalizeOptions | 'NFC' | 'NFKC'; count: number | null }[];
+}
+export interface SearchKeyOptions {
+  normalization?: 'NFC' | 'NFKC';
+  lowercase?: boolean;
+  punctuation?: PunctuationStyle;
+}
+export function normalizeUyghur(text: string, options?: NormalizeOptions): NormalizationPreview;
+export function normalizeWhitespace(text: string): string;
+export function normalizePunctuation(text: string, style?: PunctuationStyle): string;
+export function createSearchKey(text: string, options?: SearchKeyOptions): string;
+
+export type DiagnosticCode = 'INVALID_UTF16' | 'UNEXPECTED_CONTROL' | 'INVISIBLE_CHARACTER'
+  | 'MIXED_SCRIPT' | 'UNEXPECTED_SCRIPT' | 'SUSPICIOUS_WHITESPACE' | 'OUTSIDE_ALPHABET' | 'NORMALIZATION_DIFFERENCE';
+export interface Diagnostic {
+  code: DiagnosticCode; severity: 'error' | 'warning' | 'info'; message: string;
+  /** UTF-16 start and exclusive end in the original input. */
+  index: number; end: number; suggestedAction?: string;
+}
+export interface DiagnosticOptions {
+  alphabet?: string | null;
+  expectedScripts?: readonly Script[];
+  normalization?: Normalization;
+}
+export function getTextDiagnostics(text: string, options?: DiagnosticOptions): Diagnostic[];
+export function validateUyghur(text: string, options?: DiagnosticOptions): Diagnostic[];
+
+export interface TextStatistics {
+  characterCount: number; codePointCount: number; utf16Count: number; graphemeCount: number | null;
+  wordCount: number; sentenceCount: number; uniqueWordCount: number;
+  segmentation: { graphemes: Segmentation['mode']; words: TokenizationMode; sentences: TokenizationMode };
+  characterFrequency: CharacterFrequency[];
+  wordFrequency: WordFrequency[];
+  scripts: ScriptAnalysis;
+}
+export function analyzeText(text: string, options?: TokenizationOptions): TextStatistics;
