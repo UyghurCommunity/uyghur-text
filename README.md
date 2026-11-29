@@ -4,7 +4,7 @@
 
 **تېكىست توركۆرگۈچىڭىزدىن چىقمايدۇ.** ھېسابات، API ياكى مۇلازىمېتىر تەلەپ قىلىنمايدۇ. ZWJ / ZWNJ، ھەمزە ۋە ئەرەبچە بەلگىلەر سۈكۈتتىكى ھالەتتە ساقلىنىدۇ. تازىلاشنى سىز ئۆزىڭىز قوللىنىسىز؛ ئاندىن قايتۇرۇش ياكى ئەسلىگە قايتۇرۇش مۇمكىن.
 
-A browser-local workbench and a zero-dependency ESM package for Unicode inspection, deliberate cleanup, and reusable RTL fixtures. This is a text engineering tool, not a spelling corrector, translator, transliteration standard, font-shaping engine, or Unicode bidi implementation.
+A browser-local workbench and zero-dependency ESM SDK for inspecting, segmenting, validating and normalizing Uyghur text. It also analyzes Unicode scripts and generates reusable RTL fixtures.
 
 Repository: [UyghurCommunity/uyghur-text](https://github.com/UyghurCommunity/uyghur-text). The static source is ready for GitHub Pages at `https://uyghurcommunity.github.io/uyghur-text/`; the availability of that URL depends on repository publication and Pages configuration.
 
@@ -21,18 +21,45 @@ Open `http://localhost:4173/`. ES modules need HTTP; opening `index.html` with a
 1. Type or paste text, or explicitly load one of the Unicode test samples.
 2. Inspect code points, UTF-16 selection offsets, grapheme clusters, spaces, joining controls, and bidi controls. Combining marks have a dotted-circle display aid in the table; the source is untouched.
 3. Select **RTL**, **LTR**, or **Auto** to change the actual editor and preview direction. Stored character order does not change.
-4. Optionally open the locally bundled Uyghur keyboard. Physical phonetic mapping is off until explicitly enabled, and also stops when the keyboard is hidden. It is not an OS keyboard-layout standard.
-5. Choose cleanup operations. The before/after view and operation list update immediately, but **Apply** is the only cleanup action that changes the source.
-6. Undo cleanup steps or restore the original. Manual editing or sample loading establishes a fresh original and clears the cleanup history. A preview, no-op operation, or failed option does not create history.
-7. Copy or download an HTML test page, CSS recipe, or JSON inspection report. Clipboard failures select the text for manual copy. JSON contains the original text, full counts, the first 240 inspection rows, and an **unapplied** cleanup preview.
+4. Use the tool navigation to explore the alphabet, detect scripts, select diagnostic ranges, inspect word, sentence and grapheme boundaries, or review frequencies. Analysis tools can copy and download JSON.
+5. Optionally open the locally bundled Uyghur keyboard. Physical phonetic mapping is off until explicitly enabled, and also stops when the keyboard is hidden. It is not an OS keyboard-layout standard.
+6. Choose cleanup operations for Unicode, whitespace, line endings, punctuation or individual controls. The before/after view and operation list update immediately, but **Apply** is the only cleanup action that changes the source.
+7. Undo cleanup steps or restore the original. Manual editing or sample loading establishes a fresh original and clears the cleanup history. A preview, no-op operation, or failed option does not create history.
+8. Copy or download an HTML test page, CSS recipe, or JSON inspection report. Clipboard failures select the text for manual copy. JSON contains the original text, full counts, the first 240 inspection rows, and an **unapplied** cleanup preview. Selecting extended horizontal space or punctuation options adds a `normalizationPreview` to the workbench JSON export.
 
-Only 240 rows and clusters are rendered in the inspector. Large visual previews are shortened; source text, counts, cleanup, HTML exports, and report text use the complete input. The diff shows one contiguous changed range with grapheme boundaries, not a minimal line-by-line edit script.
+The inspector and analysis tables render bounded excerpts. JSON analysis exports retain full token and diagnostic rows. Large visual previews are shortened; source text, counts, cleanup, HTML exports, and report text use the complete input. The diff shows one contiguous changed range with grapheme boundaries, not a minimal line-by-line edit script.
 
 The page does not persist text in local storage, upload it, or load remote JavaScript. Reloading the page discards the session. ALKATIP Basma is the one external presentation resource: it loads from `db.onlinewebfonts.com`; those requests do not contain entered text. Exports omit the font-face link unless explicitly enabled.
 
-## Package API
+## SDK quick start
 
-Package identity: **`@uyghurcommunity/text`**, version **0.1.0**. ESM only; TypeScript declarations are included. npm registry publication is a separate release step and is not required to run this repository. Use source directly, or create a local package with `npm pack` and install that `.tgz` in another project.
+```js
+import { analyzeText, normalizeUyghur, validateUyghur } from './src/index.js';
+
+const text = 'سالام، دۇنيا!';
+const stats = analyzeText(text);
+console.log(stats.wordCount, stats.scripts.script); // 2, arabic
+
+const preview = normalizeUyghur(text, { punctuation: 'ascii' });
+console.log(preview.original, preview.text); // Preserves the original alongside the proposal.
+console.log(validateUyghur(text)); // []
+```
+
+| Area | Public functions |
+| --- | --- |
+| Alphabet | `isUyghurLetter`, `isUyghurVowel`, `isUyghurConsonant`, `analyzeCharacters` |
+| Scripts | `detectScript`, `analyzeScripts`, `isMixedScript` |
+| Tokenization | `tokenizeWords`, `tokenizeSentences`, `segmentGraphemes`, `countWords`, `wordFrequency` |
+| Normalization | `normalizeUyghur`, `normalizeWhitespace`, `normalizePunctuation`, `createSearchKey` |
+| Validation | `validateUyghur`, `getTextDiagnostics` |
+| Statistics | `analyzeText` |
+| Unicode and RTL | `inspectUnicode`, `visibleText`, `diffText`, `previewCleanup`, `escapeHTML`, `createRTLFixture`, `createTextReport` |
+
+See the [API reference](docs/api.md) for data shapes, alphabet constants, diagnostic options and fallback boundaries. See [examples](docs/examples.md) for browser, Node.js, TypeScript and Next.js usage and local tarball installation. [Architecture](docs/architecture.md) · [Roadmap and transliteration design](docs/roadmap.md) · [Changelog](CHANGELOG.md)
+
+## Unicode inspection, legacy cleanup and RTL
+
+Package identity: **`@uyghurcommunity/text`**, version **0.2.0**. ESM only; TypeScript declarations are included. npm registry publication is a separate release step and is not required to run this repository. Use source directly, or create a local package with `npm pack` and install that `.tgz` in another project.
 
 ```js
 import {
@@ -129,6 +156,6 @@ npm run check
 npm pack --dry-run --ignore-scripts
 ```
 
-Node 18+ is supported; CI runs Node 22 with pinned checkout/setup actions. Tests cover grapheme/UTF-16 boundaries, all bidi controls, joining preservation, explicit normalization, line endings, escaped HTML injection attempts, invalid options, malformed UTF-16, fallback segmentation, deterministic reports, entrypoint loading, and multi-step cleanup/undo/restore lifecycle. There are no dependencies or generated build assets.
+Node.js 18+ is supported. CI runs Node.js 18 and 22 with pinned checkout and setup actions. Tests cover the repertoire, script buckets, UTF-16 offsets, graphemes, normalization, bidi and joining controls, malformed strings, diagnostics, fallback segmentation, escaped HTML, large input and cleanup history. There are no dependencies or generated build assets.
 
 GitHub Pages can serve the repository root. `.nojekyll` is included; all local assets use relative paths. A GitHub release may attach the tarball produced by `npm pack`; publishing to npm remains a separate action. Source, demo, docs and vendored keyboard are MIT; external font rights remain with their owners.
