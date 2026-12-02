@@ -118,6 +118,7 @@ export interface NormalizationPreview extends Omit<CleanupPreview, 'options' | '
   changes: { operation: keyof NormalizeOptions | 'NFC' | 'NFKC'; count: number | null }[];
 }
 export interface SearchKeyOptions {
+  whitespace?: 'horizontal' | 'all';
   normalization?: 'NFC' | 'NFKC';
   lowercase?: boolean;
   punctuation?: PunctuationStyle;

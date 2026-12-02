@@ -205,6 +205,18 @@ test('whitespace, punctuation and search keys have explicit narrow transformatio
   assert.equal(createSearchKey('a' + '\n'.repeat(30_000) + 'b').length, 30_002);
 });
 
+test('phrase search can span Unicode line breaks without changing the default or dropping controls', () => {
+  const source = ' \tسالام\r\n\tدۇنيا\u2028ئ\u200c\u2029\ufeff   x\u0085y  ';
+  const options = { whitespace: 'all' };
+  const key = 'سالام دۇنيا ئ\u200c \ufeff x y';
+  assert.equal(createSearchKey(source, options), key);
+  assert.equal(createSearchKey(key, options), key);
+  assert.ok(createSearchKey(source).includes('\n'));
+  assert.equal(createSearchKey('\r\n\t\u2029\u0085', options), '');
+  assert.equal(createSearchKey('a' + '\n'.repeat(30_000) + 'b', options), 'a b');
+  assert.throws(() => createSearchKey(source, { whitespace: 'unknown' }), TypeError);
+});
+
 test('diagnostics locate malformed UTF-16, controls, whitespace, mixing, and other letters', () => {
   const text = '😀ئ\ud800\0\u200c\u200d\u200b\u202e\u00a0  ةAБ\udfff';
   const result = validateUyghur(text);

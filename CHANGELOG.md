@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added opt-in Unicode whitespace folding for phrase search across wrapped lines. Existing search keys keep their current behavior.
+
 ## 0.2.0
 
 - Added modern Uyghur Arabic-script repertoire utilities, script counts and distributions, UTF-16 tokenization, structured Unicode diagnostics and whole-text statistics.

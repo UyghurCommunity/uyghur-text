@@ -124,12 +124,16 @@ export function normalizeUyghur(text, requestedOptions) {
 
 export function createSearchKey(text, options) {
   requireText(text);
-  const { normalization = 'NFC', lowercase = false, punctuation = 'preserve' } = readOptions(
-    options, ['normalization', 'lowercase', 'punctuation'],
+  const { normalization = 'NFC', lowercase = false, punctuation = 'preserve', whitespace = 'horizontal' } = readOptions(
+    options, ['normalization', 'lowercase', 'punctuation', 'whitespace'],
   );
   if (!['NFC', 'NFKC'].includes(normalization)) throw new TypeError('normalization must be NFC or NFKC');
   if (typeof lowercase !== 'boolean') throw new TypeError('lowercase must be a boolean');
-  let key = normalizeWhitespace(text.normalize(normalization).replace(/\r\n?/g, '\n'));
+  if (!['horizontal', 'all'].includes(whitespace)) throw new TypeError('whitespace must be horizontal or all');
+  const normalized = text.normalize(normalization);
+  let key = whitespace === 'all'
+    ? normalized.replace(/\p{White_Space}+/gu, ' ')
+    : normalizeWhitespace(normalized.replace(/\r\n?/g, '\n'));
   // Unicode White_Space excludes FEFF. Retain BOM and all other ignorables in search keys.
   key = key.replace(/^\p{White_Space}+/u, '').replace(/(\P{White_Space})\p{White_Space}+$/u, '$1');
   key = normalizePunctuation(key, punctuation);
