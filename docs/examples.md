@@ -1,14 +1,12 @@
 # Usage examples
 
-Create and install a local package before using the package name in another project.
+Install the package from npm:
 
 ```sh
-npm pack --pack-destination /tmp
-cd /path/to/consumer
-npm install /tmp/uyghurcommunity-text-0.3.0.tgz
+npm install @uyghurcommunity/text
 ```
 
-Use a writable pack destination on your platform. Installation requires Node.js 18+ and an ESM-capable consumer. The examples below use the local tarball.
+Installation requires Node.js 18+ and an ESM-capable consumer.
 
 ## Browser
 
