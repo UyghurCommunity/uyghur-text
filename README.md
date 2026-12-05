@@ -2,7 +2,7 @@
 
 ئۇيغۇرچە تېكىستنىڭ ئىچىدىكى Unicode قۇرۇلمىسىنى تەكشۈرۈش، كۆرۈنمەس بەلگىلەرنى كۆرسىتىش ۋە ئۆزگىرىشنى قوللىنىشتىن بۇرۇن ئالدىن كۆرۈش قورالى.
 
-**تېكىست توركۆرگۈچىڭىزدىن چىقمايدۇ.** ھېسابات، API ياكى مۇلازىمېتىر تەلەپ قىلىنمايدۇ. ZWJ / ZWNJ، ھەمزە ۋە ئەرەبچە بەلگىلەر سۈكۈتتىكى ھالەتتە ساقلىنىدۇ. تازىلاشنى سىز ئۆزىڭىز قوللىنىسىز؛ ئاندىن قايتۇرۇش ياكى ئەسلىگە قايتۇرۇش مۇمكىن.
+**تېكىست توركۆرگۈچىڭىزدىن چىقمايدۇ.** ھېسابات، API ياكى مۇلازىمېتىر تەلەپ قىلىنمايدۇ. ZWJ / ZWNJ، ھەمزە ۋە ئۇيغۇرچە بەلگىلەر سۈكۈتتىكى ھالەتتە ساقلىنىدۇ. تازىلاشنى سىز ئۆزىڭىز قوللىنىسىز؛ ئاندىن قايتۇرۇش ياكى ئەسلىگە قايتۇرۇش مۇمكىن.
 
 A browser-local workbench and zero-dependency ESM SDK for inspecting, segmenting, validating and normalizing Uyghur text. It also analyzes Unicode scripts, previews transliteration between Arabic and Latin or Cyrillic, and generates reusable RTL fixtures.
 
