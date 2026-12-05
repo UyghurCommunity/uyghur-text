@@ -1,6 +1,6 @@
 import {
   UYGHUR_ALPHABET, analyzeCharacters, analyzeScripts, validateUyghur, getTextDiagnostics,
-  segmentGraphemes, tokenizeWords, tokenizeSentences, analyzeText, visibleText,
+  segmentGraphemes, tokenizeWords, tokenizeSentences, analyzeText, visibleText, previewTransliteration,
 } from './src/index.js';
 import { byId, bindTabs, element } from './workbench-dom.js';
 
@@ -168,7 +168,43 @@ function renderStatistics(text) {
   return result;
 }
 
-const TOOLS = { alphabet: renderAlphabet, scripts: renderScripts, validator: renderValidator, tokenizer: renderTokenizer, statistics: renderStatistics };
+function renderTransliteration(text, selectRange) {
+  const from = byId('transliteration-from').value;
+  const target = byId('transliteration-to');
+  for (const option of target.options) {
+    option.disabled = option.value === from || (from !== 'arabic' && option.value !== 'arabic');
+  }
+  if (target.selectedIndex === -1 || target.options[target.selectedIndex].disabled) {
+    target.value = from === 'arabic' ? 'latin' : 'arabic';
+  }
+  const to = target.value;
+  const profile = from === 'cyrillic' || to === 'cyrillic' ? 'uey-usy-v1' : 'uey-uly-v1';
+  const result = previewTransliteration(text, { from, to, profile });
+  const output = byId('transliteration-output');
+  output.dir = to === 'arabic' ? 'rtl' : 'ltr';
+  output.lang = { arabic: 'ug-Arab', latin: 'ug-Latn', cyrillic: 'ug-Cyrl' }[to];
+  output.value = result.text;
+  const { issues } = result;
+  byId('transliteration-summary').textContent = issues.length
+    ? `${NUMBER_FORMAT.format(issues.length)} ${issues.length === 1 ? 'issue' : 'issues'}. Original spans retained.`
+    : 'No transliteration issues.';
+  const rows = issues.slice(0, VIEW_LIMIT).map(({ code, index, end, source, candidates }) => {
+    const readings = element('span');
+    for (const [position, candidate] of (candidates ?? []).entries()) {
+      if (position) readings.append(' / ');
+      readings.append(candidate ? displayText(candidate) : '(omit)');
+    }
+    return [element('code', code), displayText(source), readings, sourceRange(index, end, selectRange)];
+  });
+  byId('transliteration-issues').replaceChildren(...(rows.length
+    ? [table('Transliteration issues', ['Code', 'Source', 'Candidates', 'UTF-16'], rows, issues.length)] : []));
+  return { from, to, profile, ...result };
+}
+
+const TOOLS = {
+  alphabet: renderAlphabet, scripts: renderScripts, validator: renderValidator,
+  tokenizer: renderTokenizer, statistics: renderStatistics, transliterate: renderTransliteration,
+};
 
 export function mountAnalysisTools({ getText, selectRange, download }) {
   let tool = 'alphabet';

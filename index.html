@@ -55,6 +55,7 @@
       <a href="#validator">Text Validator</a>
       <a href="#tokenizer">Tokenizer</a>
       <a href="#statistics">Text Statistics</a>
+      <a href="#transliterate">Transliterate</a>
       <a href="#rtl-lab">RTL Testing Lab</a>
       <a href="#api-reference">API Reference</a>
     </nav>
@@ -110,6 +111,7 @@
         <button type="button" role="tab" id="tab-validator" aria-controls="validator" aria-selected="false" tabindex="-1">Validation</button>
         <button type="button" role="tab" id="tab-tokenizer" aria-controls="tokenizer" aria-selected="false" tabindex="-1">Tokens</button>
         <button type="button" role="tab" id="tab-statistics" aria-controls="statistics" aria-selected="false" tabindex="-1">Statistics</button>
+        <button type="button" role="tab" id="tab-transliterate" aria-controls="transliterate" aria-selected="false" tabindex="-1">Transliterate</button>
       </div>
       <div id="alphabet" role="tabpanel" aria-labelledby="tab-alphabet" tabindex="0">
         <div class="analysis-heading">
@@ -143,6 +145,19 @@
       <div id="statistics" role="tabpanel" aria-labelledby="tab-statistics" tabindex="0" hidden>
         <div class="analysis-heading"><div><h2>Text Statistics</h2><p>Counts and exact-match frequencies for the shared input.</p></div></div>
         <div id="statistics-result"></div>
+      </div>
+      <div id="transliterate" role="tabpanel" aria-labelledby="tab-transliterate" tabindex="0" hidden>
+        <div class="analysis-heading">
+          <div><h2>Transliterate</h2><p id="transliteration-help">Choose the writing system of the Uyghur input. The preview keeps unresolved spans and lists the possible readings.</p></div>
+          <div class="analysis-options">
+            <label for="transliteration-from">Source script <select id="transliteration-from" aria-describedby="transliteration-help"><option value="arabic">Arabic (UEY)</option><option value="latin">Latin (ULY)</option><option value="cyrillic">Cyrillic (USY)</option></select></label>
+            <label for="transliteration-to">Target script <select id="transliteration-to"><option value="arabic" disabled>Arabic (UEY)</option><option value="latin" selected>Latin (ULY)</option><option value="cyrillic">Cyrillic (USY)</option></select></label>
+          </div>
+        </div>
+        <label for="transliteration-output">Output</label>
+        <textarea id="transliteration-output" readonly spellcheck="false" dir="ltr" lang="ug-Latn"></textarea>
+        <p id="transliteration-summary" role="status"></p>
+        <div id="transliteration-issues"></div>
       </div>
       <div class="analysis-actions">
         <a class="text-button" href="#workbench">Back to input</a>

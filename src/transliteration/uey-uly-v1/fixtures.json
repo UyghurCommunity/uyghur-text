@@ -1,0 +1,186 @@
+[
+  {
+    "name": "canonical digraphs adjacent to vowels and punctuation",
+    "direction": "arabic:latin",
+    "input": "چا غا ڭا شا ژا؟",
+    "output": "cha gha nga sha zha؟",
+    "issues": [],
+    "review": "needs native-speaker review"
+  },
+  {
+    "name": "all five digraphs and case",
+    "direction": "latin:arabic",
+    "input": "CHA Gha NGa Sha Zha؟",
+    "output": "چا غا ڭا شا ژا؟",
+    "issues": [],
+    "review": "needs native-speaker review"
+  },
+  {
+    "name": "apostrophes disambiguate separate consonants",
+    "direction": "arabic:latin",
+    "input": "گھ نگ سھ زھ نغ ڭھ نگھ",
+    "output": "g'h n'g s'h z'h n'gh ng'h n'g'h",
+    "issues": [],
+    "review": "needs native-speaker review"
+  },
+  {
+    "name": "straight, curly and modifier apostrophe separators",
+    "direction": "latin:arabic",
+    "input": "g'h n’g sʼh z'h n'gh ng'h n'g'h",
+    "output": "گھ نگ سھ زھ نغ ڭھ نگھ",
+    "issues": [],
+    "review": "needs native-speaker review"
+  },
+  {
+    "name": "overlap keeps source with UTF-16 offsets after an emoji",
+    "direction": "latin:arabic",
+    "input": "😀 ngh!",
+    "output": "😀 ngh!",
+    "issues": [
+      {
+        "code": "AMBIGUOUS_SEQUENCE",
+        "index": 3,
+        "end": 6,
+        "source": "ngh",
+        "candidates": [
+          "ڭھ",
+          "نغ",
+          "نگھ"
+        ]
+      }
+    ],
+    "review": "needs native-speaker review"
+  },
+  {
+    "name": "initial and medial hamza",
+    "direction": "arabic:latin",
+    "input": "ئۈ سائەت",
+    "output": "ü sa'et",
+    "issues": [],
+    "review": "needs native-speaker review"
+  },
+  {
+    "name": "initial hamza, medial hamza and punctuation quotes",
+    "direction": "latin:arabic",
+    "input": "'Ü' sa’et",
+    "output": "'ئۈ' سائەت",
+    "issues": [],
+    "review": "needs native-speaker review"
+  },
+  {
+    "name": "adjacent vowels restore a carrier",
+    "direction": "latin:arabic",
+    "input": "sao",
+    "output": "سائو",
+    "issues": [],
+    "review": "needs native-speaker review"
+  },
+  {
+    "name": "loan and name use ordinary mappings",
+    "direction": "arabic:latin",
+    "input": "تىرام ئەلى",
+    "output": "tiram eli",
+    "issues": [],
+    "review": "needs native-speaker review"
+  },
+  {
+    "name": "loan and name, lower-case forward output differs from source casing",
+    "direction": "latin:arabic",
+    "input": "TIRAM Eli",
+    "output": "تىرام ئەلى",
+    "issues": [],
+    "review": "needs native-speaker review"
+  },
+  {
+    "name": "foreign letters, CRLF, emoji and numbers survive",
+    "direction": "arabic:latin",
+    "input": "با, Hello Ж漢\r\n12🙂",
+    "output": "ba, Hello Ж漢\r\n12🙂",
+    "issues": [],
+    "review": "needs native-speaker review"
+  },
+  {
+    "name": "variant Arabic letters are diagnostic",
+    "direction": "arabic:latin",
+    "input": "ه",
+    "output": "ه",
+    "issues": [
+      {
+        "code": "UNMAPPED_TEXT",
+        "index": 0,
+        "end": 1,
+        "source": "ه"
+      }
+    ],
+    "review": "needs native-speaker review"
+  },
+  {
+    "name": "variant Latin form is outside the profile",
+    "direction": "latin:arabic",
+    "input": "é",
+    "output": "é",
+    "issues": [
+      {
+        "code": "UNMAPPED_TEXT",
+        "index": 0,
+        "end": 1,
+        "source": "é"
+      }
+    ],
+    "review": "needs native-speaker review"
+  },
+  {
+    "name": "NFD vowel stays verbatim",
+    "direction": "latin:arabic",
+    "input": "ö",
+    "output": "ö",
+    "issues": [
+      {
+        "code": "UNMAPPED_TEXT",
+        "index": 0,
+        "end": 2,
+        "source": "ö"
+      }
+    ],
+    "review": "needs native-speaker review"
+  },
+  {
+    "name": "joiners and mark stay in place",
+    "direction": "arabic:latin",
+    "input": "ئا‍ب‌ا́",
+    "output": "a‍b‌á",
+    "issues": [],
+    "review": "needs native-speaker review"
+  },
+  {
+    "name": "joiners and mark stay in place on reverse conversion",
+    "direction": "latin:arabic",
+    "input": "a‍b‌á",
+    "output": "ئا‍ب‌ا́",
+    "issues": [],
+    "review": "needs native-speaker review"
+  },
+  {
+    "name": "marks can block a digraph match",
+    "direction": "latin:arabic",
+    "input": "śh",
+    "output": "س́ھ",
+    "issues": [],
+    "review": "needs native-speaker review"
+  },
+  {
+    "name": "unpaired carrier is retained",
+    "direction": "arabic:latin",
+    "input": "ئ",
+    "output": "ئ",
+    "issues": [
+      {
+        "code": "UNMAPPED_TEXT",
+        "index": 0,
+        "end": 1,
+        "source": "ئ"
+      }
+    ],
+    "review": "needs native-speaker review"
+  }
+]

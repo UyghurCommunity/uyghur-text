@@ -46,7 +46,7 @@ export interface RTLFixture {
 }
 export interface TextReport {
   schemaVersion: 1;
-  generator: { name: '@uyghurcommunity/text'; version: '0.2.0' };
+  generator: { name: '@uyghurcommunity/text'; version: '0.3.0' };
   direction: Direction; text: string; inspection: Inspection; cleanupPreview: CleanupPreview;
 }
 export const DIRECTIONAL_CONTROLS: Readonly<Record<string, string>>;
@@ -151,3 +151,25 @@ export interface TextStatistics {
   scripts: ScriptAnalysis;
 }
 export function analyzeText(text: string, options?: TokenizationOptions): TextStatistics;
+
+export type WritingSystem = 'arabic' | 'latin' | 'cyrillic';
+export interface TransliterationOptions {
+  from: WritingSystem;
+  to: WritingSystem;
+  profile: string;
+  onAmbiguity?: 'preserve' | 'error';
+}
+export interface TransliterationIssue {
+  code: 'AMBIGUOUS_SEQUENCE' | 'UNMAPPED_TEXT';
+  index: number;
+  end: number;
+  source: string;
+  candidates?: string[];
+}
+export interface TransliterationPreview {
+  original: string;
+  text: string;
+  issues: TransliterationIssue[];
+}
+/** With onAmbiguity 'error', throws a TransliterationError with an issues array. */
+export function previewTransliteration(text: string, options: TransliterationOptions): TransliterationPreview;

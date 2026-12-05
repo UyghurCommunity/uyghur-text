@@ -287,5 +287,5 @@ test('all new APIs accept empty input and reject invalid types and options', () 
   assert.throws(() => getTextDiagnostics('', { alphabet: ['ب'] }), TypeError);
   assert.throws(() => validateUyghur('', { expectedScripts: ['neutral'] }), TypeError);
   assert.throws(() => validateUyghur('', { expectedScripts: Array(1) }), TypeError);
-  assert.deepEqual(createTextReport('').generator, { name: '@uyghurcommunity/text', version: '0.2.0' });
+  assert.deepEqual(createTextReport('').generator, { name: '@uyghurcommunity/text', version: '0.3.0' });
 });

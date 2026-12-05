@@ -4,7 +4,7 @@
 
 **تېكىست توركۆرگۈچىڭىزدىن چىقمايدۇ.** ھېسابات، API ياكى مۇلازىمېتىر تەلەپ قىلىنمايدۇ. ZWJ / ZWNJ، ھەمزە ۋە ئەرەبچە بەلگىلەر سۈكۈتتىكى ھالەتتە ساقلىنىدۇ. تازىلاشنى سىز ئۆزىڭىز قوللىنىسىز؛ ئاندىن قايتۇرۇش ياكى ئەسلىگە قايتۇرۇش مۇمكىن.
 
-A browser-local workbench and zero-dependency ESM SDK for inspecting, segmenting, validating and normalizing Uyghur text. It also analyzes Unicode scripts and generates reusable RTL fixtures.
+A browser-local workbench and zero-dependency ESM SDK for inspecting, segmenting, validating and normalizing Uyghur text. It also analyzes Unicode scripts, previews transliteration between Arabic and Latin or Cyrillic, and generates reusable RTL fixtures.
 
 Repository: [UyghurCommunity/uyghur-text](https://github.com/UyghurCommunity/uyghur-text). The static source is ready for GitHub Pages at `https://uyghurcommunity.github.io/uyghur-text/`; the availability of that URL depends on repository publication and Pages configuration.
 
@@ -21,7 +21,7 @@ Open `http://localhost:4173/`. ES modules need HTTP; opening `index.html` with a
 1. Type or paste text, or explicitly load one of the Unicode test samples.
 2. Inspect code points, UTF-16 selection offsets, grapheme clusters, spaces, joining controls, and bidi controls. Combining marks have a dotted-circle display aid in the table; the source is untouched.
 3. Select **RTL**, **LTR**, or **Auto** to change the actual editor and preview direction. Stored character order does not change.
-4. Use the tool navigation to explore the alphabet, detect scripts, select diagnostic ranges, inspect word, sentence and grapheme boundaries, or review frequencies. Analysis tools can copy and download JSON.
+4. Use the tool navigation to explore the alphabet, detect scripts, select diagnostic ranges, inspect word, sentence and grapheme boundaries, review frequencies, or open **Transliterate**. Choose the source and target scripts to see the output and unresolved readings. The analysis tools can copy and download JSON.
 5. Optionally open the locally bundled Uyghur keyboard. Physical phonetic mapping is off until explicitly enabled, and also stops when the keyboard is hidden. It is not an OS keyboard-layout standard.
 6. Choose cleanup operations for Unicode, whitespace, line endings, punctuation or individual controls. The before/after view and operation list update immediately, but **Apply** is the only cleanup action that changes the source.
 7. Undo cleanup steps or restore the original. Manual editing or sample loading establishes a fresh original and clears the cleanup history. A preview, no-op operation, or failed option does not create history.
@@ -53,13 +53,14 @@ console.log(validateUyghur(text)); // []
 | Normalization | `normalizeUyghur`, `normalizeWhitespace`, `normalizePunctuation`, `createSearchKey` |
 | Validation | `validateUyghur`, `getTextDiagnostics` |
 | Statistics | `analyzeText` |
+| Transliteration | `previewTransliteration` with the versioned UEY ↔ ULY and UEY ↔ USY profiles |
 | Unicode and RTL | `inspectUnicode`, `visibleText`, `diffText`, `previewCleanup`, `escapeHTML`, `createRTLFixture`, `createTextReport` |
 
 See the [API reference](docs/api.md) for data shapes, alphabet constants, diagnostic options and fallback boundaries. See [examples](docs/examples.md) for browser, Node.js, TypeScript and Next.js usage and local tarball installation. [Architecture](docs/architecture.md) · [Roadmap and transliteration design](docs/roadmap.md) · [Changelog](CHANGELOG.md)
 
 ## Unicode inspection, legacy cleanup and RTL
 
-Package identity: **`@uyghurcommunity/text`**, version **0.2.0**. ESM only; TypeScript declarations are included. npm registry publication is a separate release step and is not required to run this repository. Use source directly, or create a local package with `npm pack` and install that `.tgz` in another project.
+Package identity: **`@uyghurcommunity/text`**, version **0.3.0**. ESM only; TypeScript declarations are included. npm registry publication is a separate release step and is not required to run this repository. Use source directly, or create a local package with `npm pack` and install that `.tgz` in another project.
 
 ```js
 import {

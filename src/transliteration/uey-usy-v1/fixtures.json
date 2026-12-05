@@ -1,0 +1,156 @@
+[
+  {
+    "name": "initial hamza and reversible medial hamza",
+    "direction": "arabic:cyrillic",
+    "input": "ئەلى سائەت",
+    "output": "әли саәт",
+    "issues": [],
+    "review": "needs native-speaker review"
+  },
+  {
+    "name": "vowel contact and name casing",
+    "direction": "cyrillic:arabic",
+    "input": "Әли САӘТ",
+    "output": "ئەلى سائەت",
+    "issues": [],
+    "review": "needs native-speaker review"
+  },
+  {
+    "name": "contextual ya and yu",
+    "direction": "arabic:cyrillic",
+    "input": "يا يۇ",
+    "output": "я ю",
+    "issues": [],
+    "review": "needs native-speaker review"
+  },
+  {
+    "name": "contextual ya and yu reverse",
+    "direction": "cyrillic:arabic",
+    "input": "Я Ю",
+    "output": "يا يۇ",
+    "issues": [],
+    "review": "needs native-speaker review"
+  },
+  {
+    "name": "noncanonical decomposed yat forms converge",
+    "direction": "cyrillic:arabic",
+    "input": "йа йу",
+    "output": "يا يۇ",
+    "issues": [],
+    "review": "needs native-speaker review"
+  },
+  {
+    "name": "known loan and proper name use the letter table",
+    "direction": "arabic:cyrillic",
+    "input": "تىرام ئەلى",
+    "output": "тирам әли",
+    "issues": [],
+    "review": "needs native-speaker review"
+  },
+  {
+    "name": "non-recoverable medial carrier",
+    "direction": "arabic:cyrillic",
+    "input": "🙂بئال",
+    "output": "🙂бئал",
+    "issues": [
+      {
+        "code": "AMBIGUOUS_SEQUENCE",
+        "index": 3,
+        "end": 4,
+        "source": "ئ",
+        "candidates": [
+          "",
+          "ъ"
+        ]
+      }
+    ],
+    "review": "needs native-speaker review"
+  },
+  {
+    "name": "Cyrillic hard sign is context-sensitive",
+    "direction": "cyrillic:arabic",
+    "input": "бъал",
+    "output": "بъال",
+    "issues": [
+      {
+        "code": "AMBIGUOUS_SEQUENCE",
+        "index": 1,
+        "end": 2,
+        "source": "ъ",
+        "candidates": [
+          "ئ",
+          ""
+        ]
+      }
+    ],
+    "review": "needs native-speaker review"
+  },
+  {
+    "name": "unmapped loan spelling stays in source script",
+    "direction": "cyrillic:arabic",
+    "input": "щ ё",
+    "output": "щ ё",
+    "issues": [
+      {
+        "code": "UNMAPPED_TEXT",
+        "index": 0,
+        "end": 1,
+        "source": "щ"
+      },
+      {
+        "code": "UNMAPPED_TEXT",
+        "index": 2,
+        "end": 3,
+        "source": "ё"
+      }
+    ],
+    "review": "needs native-speaker review"
+  },
+  {
+    "name": "other scripts, punctuation and digits stay intact",
+    "direction": "cyrillic:arabic",
+    "input": "ба، 漢 Latin ئ🙂123",
+    "output": "با، 漢 Latin ئ🙂123",
+    "issues": [],
+    "review": "needs native-speaker review"
+  },
+  {
+    "name": "joiners and marks stay in place",
+    "direction": "arabic:cyrillic",
+    "input": "ئا‍ب‌ا́",
+    "output": "а‍б‌а́",
+    "issues": [],
+    "review": "needs native-speaker review"
+  },
+  {
+    "name": "joiners and marks stay in place on reverse conversion",
+    "direction": "cyrillic:arabic",
+    "input": "а‍б‌а́",
+    "output": "ئا‍ب‌ا́",
+    "issues": [],
+    "review": "needs native-speaker review"
+  },
+  {
+    "name": "marks block contextual mapping",
+    "direction": "arabic:cyrillic",
+    "input": "يا́",
+    "output": "йа́",
+    "issues": [],
+    "review": "needs native-speaker review"
+  },
+  {
+    "name": "decomposed letter stays intact",
+    "direction": "cyrillic:arabic",
+    "input": "й",
+    "output": "й",
+    "issues": [
+      {
+        "code": "UNMAPPED_TEXT",
+        "index": 0,
+        "end": 2,
+        "source": "й"
+      }
+    ],
+    "review": "needs native-speaker review"
+  }
+]
