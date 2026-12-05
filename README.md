@@ -56,11 +56,11 @@ console.log(validateUyghur(text)); // []
 | Transliteration | `previewTransliteration` with the versioned UEY ↔ ULY and UEY ↔ USY profiles |
 | Unicode and RTL | `inspectUnicode`, `visibleText`, `diffText`, `previewCleanup`, `escapeHTML`, `createRTLFixture`, `createTextReport` |
 
-See the [API reference](docs/api.md) for data shapes, alphabet constants, diagnostic options and fallback boundaries. See [examples](docs/examples.md) for browser, Node.js, TypeScript and Next.js usage and local tarball installation. [Architecture](docs/architecture.md) · [Roadmap and transliteration design](docs/roadmap.md) · [Changelog](CHANGELOG.md)
+See the [API reference](docs/api.md) for data shapes, alphabet constants, diagnostic options and fallback boundaries. See [examples](docs/examples.md) for browser, Node.js, TypeScript and Next.js usage. [Architecture](docs/architecture.md) · [Roadmap and transliteration design](docs/roadmap.md) · [Changelog](CHANGELOG.md)
 
 ## Unicode inspection, legacy cleanup and RTL
 
-Package identity: **`@uyghurcommunity/text`**, version **0.3.0**. ESM only; TypeScript declarations are included. npm registry publication is a separate release step and is not required to run this repository. Use source directly, or create a local package with `npm pack` and install that `.tgz` in another project.
+Package identity: **`@uyghurcommunity/text`**, version **0.3.0**. ESM only; TypeScript declarations are included. Install it from npm with `npm install @uyghurcommunity/text`, or use the source directly.
 
 ```js
 import {
@@ -159,4 +159,4 @@ npm pack --dry-run --ignore-scripts
 
 Node.js 18+ is supported. CI runs Node.js 18 and 22 with pinned checkout and setup actions. Tests cover the repertoire, script buckets, UTF-16 offsets, graphemes, normalization, bidi and joining controls, malformed strings, diagnostics, fallback segmentation, escaped HTML, large input and cleanup history. There are no dependencies or generated build assets.
 
-GitHub Pages can serve the repository root. `.nojekyll` is included; all local assets use relative paths. A GitHub release may attach the tarball produced by `npm pack`; publishing to npm remains a separate action. Source, demo, docs and vendored keyboard are MIT; external font rights remain with their owners.
+GitHub Pages can serve the repository root. `.nojekyll` is included; all local assets use relative paths. Creating a GitHub release publishes the package to npm through the **Release to npm** workflow. Source, demo, docs and vendored keyboard are MIT; external font rights remain with their owners.
