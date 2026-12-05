@@ -60,7 +60,7 @@ See the [API reference](docs/api.md) for data shapes, alphabet constants, diagno
 
 ## Unicode inspection, legacy cleanup and RTL
 
-Package identity: **`@uyghurcommunity/text`**, version **0.3.0**. ESM only; TypeScript declarations are included. Install it from npm with `npm install @uyghurcommunity/text`, or use the source directly.
+Package identity: **`@uyghurcommunity/text`**, version **0.3.1**. ESM only; TypeScript declarations are included. Install it from npm with `npm install @uyghurcommunity/text`, or use the source directly.
 
 ```js
 import {

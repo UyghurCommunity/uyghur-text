@@ -21,7 +21,7 @@ export function createTextReport(text, options) {
   const { direction: requestedDirection, cleanup, limit } = readOptions(options, ['direction', 'cleanup', 'limit']);
   return {
     schemaVersion: 1,
-    generator: { name: '@uyghurcommunity/text', version: '0.3.0' },
+    generator: { name: '@uyghurcommunity/text', version: '0.3.1' },
     direction: readDirection(requestedDirection),
     text,
     inspection: inspectUnicode(text, { limit }),

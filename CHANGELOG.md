@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1
+
+- The README published on npm now shows `npm install @uyghurcommunity/text` instead of the earlier deferred-publication and tarball notes.
+- The demo page uses icons from the UyghurCommunity UI icon set (CSS masks that follow the text colour) instead of arrow, circle, keyboard and play/pause symbol characters. The Unicode sample strings are unchanged.
+- Uyghur-language text now names the Uyghur script ئۇيغۇرچە in the README. The report generator now identifies version 0.3.1; there are no other API changes.
+
 ## 0.3.0
 
 - Added `previewTransliteration` with versioned UEY ↔ ULY and UEY ↔ USY profiles, UTF-16 source offsets, and an opt-in diagnostic failure on ambiguity.
