@@ -5,7 +5,7 @@ Create and install a local package before using the package name in another proj
 ```sh
 npm pack --pack-destination /tmp
 cd /path/to/consumer
-npm install /tmp/uyghurcommunity-text-0.2.0.tgz
+npm install /tmp/uyghurcommunity-text-0.3.0.tgz
 ```
 
 Use a writable pack destination on your platform. Installation requires Node.js 18+ and an ESM-capable consumer. The examples below use the local tarball.
@@ -61,6 +61,25 @@ const preview = normalizeUyghur('ئۇيغۇرچە\r\nتېكىست', options);
 
 if (preview.changed) {
   console.log(preview.original, preview.text, preview.changes);
+}
+```
+
+## TypeScript transliteration
+
+Select the profile and direction explicitly. Inspect the preview's `issues` before applying the result.
+
+```ts
+import {
+  previewTransliteration,
+  type TransliterationOptions,
+  type TransliterationPreview,
+} from '@uyghurcommunity/text';
+
+const options: TransliterationOptions = {
+  from: 'latin', to: 'arabic', profile: 'uey-uly-v1',
+};
+export function previewLatinText(input: string): TransliterationPreview {
+  return previewTransliteration(input, options);
 }
 ```
 

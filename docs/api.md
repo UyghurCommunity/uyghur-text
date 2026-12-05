@@ -83,6 +83,43 @@ Default previews preserve all code points. The search key retains BOM, script co
 
 These checks describe Unicode text properties. They do not evaluate grammar or spelling, resolve bidi embedding levels, or certify safe identifiers. [UAX #9](https://www.unicode.org/reports/tr9/)
 
+## Transliteration
+
+`previewTransliteration(text, { from, to, profile, onAmbiguity? })` returns `{ original, text, issues }`. Both scripts are explicit `WritingSystem` values, `'arabic'`, `'latin'` or `'cyrillic'`. Each supported versioned profile defines its permitted directions.
+
+| Profile | Supported directions | Rules and limits |
+| --- | --- | --- |
+| `uey-uly-v1` | `arabic` → `latin` and `latin` → `arabic` | [UEY ↔ ULY v1](../src/transliteration/uey-uly-v1/README.md) |
+| `uey-usy-v1` | `arabic` → `cyrillic` and `cyrillic` → `arabic` | [UEY ↔ USY v1](../src/transliteration/uey-usy-v1/README.md) |
+
+- `AMBIGUOUS_SEQUENCE` reports a span with competing readings. Its `candidates` array lists possible target-script replacements. An empty string in that array signifies omission. The default `onAmbiguity: 'preserve'` leaves the span in the original script.
+- `UNMAPPED_TEXT` reports a source-script span outside the profile and keeps it verbatim.
+- `onAmbiguity: 'error'` throws an error named `TransliterationError` with an `issues` array whenever any ambiguity is present. It returns no preview on that path. Unmapped-only input still returns a preview.
+- Every issue contains `index`, exclusive `end` and the exact `source`. Offsets use the original UTF-16 string. Punctuation, numbers, other scripts, joining controls and combining marks pass through except for an apostrophe with an explicit profile role. Script selection does not identify languages within the same script. Select Uyghur spans before converting same-script multilingual material.
+
+The Uyghur forms in these examples need native-speaker review.
+
+```js
+import { previewTransliteration } from '@uyghurcommunity/text';
+
+const preview = previewTransliteration('سائەت', {
+  from: 'arabic', to: 'latin', profile: 'uey-uly-v1',
+});
+console.log(preview.text); // sa'et
+
+const fromCyrillic = previewTransliteration('Әли', {
+  from: 'cyrillic', to: 'arabic', profile: 'uey-usy-v1',
+});
+console.log(fromCyrillic.text); // ئەلى
+
+const ambiguous = previewTransliteration('🙂 ngh', {
+  from: 'latin', to: 'arabic', profile: 'uey-uly-v1',
+});
+console.log(ambiguous.text);       // 🙂 ngh
+console.log(ambiguous.issues[0]);  // { code: 'AMBIGUOUS_SEQUENCE', index: 3, end: 6,
+                                 //   source: 'ngh', candidates: ['ڭھ', 'نغ', 'نگھ'] }
+```
+
 ## Legacy Unicode and RTL exports
 
 | Export | Contract |

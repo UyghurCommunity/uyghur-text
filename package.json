@@ -1,7 +1,7 @@
 {
   "name": "@uyghurcommunity/text",
-  "version": "0.2.0",
-  "description": "Dependency-free Unicode text engineering for Uyghur, with script analysis, tokenization, diagnostics, and RTL fixtures.",
+  "version": "0.3.0",
+  "description": "Dependency-free Unicode text engineering for Uyghur, with transliteration, script analysis, tokenization, diagnostics, and RTL fixtures.",
   "type": "module",
   "license": "MIT",
   "author": "UyghurCommunity",

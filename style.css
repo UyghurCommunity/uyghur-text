@@ -353,6 +353,8 @@ td:first-child { max-inline-size:90px;overflow-wrap:anywhere; }
 .analysis-actions .button,.analysis-actions .text-button,.search-key .button { font-size:.875rem; }
 #analysis-json,#search-key-text { display:block;inline-size:100%;padding:8px;border:1px solid var(--line);background:var(--pale); }
 #analysis-json { min-block-size:9rem; }
+#transliteration-output { display:block;inline-size:100%;min-block-size:6rem;padding:8px;border:1px solid var(--line);background:var(--pale);font:1rem/1.7 "ALKATIP Basma",system-ui,sans-serif; }
+#transliteration-summary { margin-block:8px;color:var(--muted);font-size:.875rem; }
 .additional-options { display:grid;grid-template-columns:1fr;gap:7px;margin-block-start:14px; }
 .additional-options p,.search-key p { margin:0;color:var(--muted);font-size:.875rem; }
 .search-key { border-block-start:1px solid var(--line);padding-block-start:12px;margin-block:14px; }

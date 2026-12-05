@@ -11,6 +11,7 @@ The static workbench and npm package share native ES modules. Browsers load sour
 | `src/normalization.js` | Legacy and extended previews, punctuation and whitespace transforms, derived search keys. |
 | `src/validation.js` | Structured, configurable diagnostics against original UTF-16 ranges. |
 | `src/statistics.js` | Whole-input counts, frequency tables and script distribution. |
+| `src/transliteration/index.js` | Profile and direction dispatch, source-script scanning, UTF-16 spans, and ambiguity diagnostics. |
 | `src/rtl.js` | Escaped HTML and CSS for browser bidi fixtures. |
 | `src/internal.js` | Shared argument validation and Unicode helpers. |
 
@@ -20,4 +21,4 @@ Tables cap visible rows to keep DOM size bounded. Analysis and exports use full 
 
 User strings are inserted into the DOM via `textContent`, textarea values or text nodes. HTML export uses the explicit escaping routine. The workbench has no application network endpoints, telemetry or storage. The existing external font is fetched as a presentation asset and browser font fallbacks are available.
 
-Transliteration has a design contract for future profile modules. [Roadmap](roadmap.md)
+Each transliteration profile owns its mappings, matching rules, round-trip notes and paired fixtures. The workbench selects the profile from the requested direction and renders the preview through the shared analysis tab and source-range controls. [Transliteration API](api.md#transliteration) · [Roadmap](roadmap.md)

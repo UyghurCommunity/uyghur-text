@@ -13,6 +13,7 @@ export { detectScript, analyzeScripts, isMixedScript } from './scripts.js';
 export { tokenizeWords, tokenizeSentences, countWords, wordFrequency } from './tokenization.js';
 export { validateUyghur, getTextDiagnostics } from './validation.js';
 export { analyzeText } from './statistics.js';
+export { previewTransliteration } from './transliteration/index.js';
 
 /** A deterministic report with the original and an unapplied cleanup preview. */
 export function createTextReport(text, options) {
@@ -20,7 +21,7 @@ export function createTextReport(text, options) {
   const { direction: requestedDirection, cleanup, limit } = readOptions(options, ['direction', 'cleanup', 'limit']);
   return {
     schemaVersion: 1,
-    generator: { name: '@uyghurcommunity/text', version: '0.2.0' },
+    generator: { name: '@uyghurcommunity/text', version: '0.3.0' },
     direction: readDirection(requestedDirection),
     text,
     inspection: inspectUnicode(text, { limit }),
