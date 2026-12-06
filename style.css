@@ -1,14 +1,7 @@
-@font-face {
-  font-family: "ALKATIP Basma";
-  src: url("https://db.onlinewebfonts.com/t/3c16518f40da2fc2901f37666c0556a7.woff2") format("woff2"),
-       url("https://db.onlinewebfonts.com/t/3c16518f40da2fc2901f37666c0556a7.woff") format("woff"),
-       url("https://db.onlinewebfonts.com/t/3c16518f40da2fc2901f37666c0556a7.ttf") format("truetype");
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
-.alkatip-basma { font-family:"ALKATIP Basma",Tahoma,Arial,sans-serif;direction:rtl;unicode-bidi:embed;line-height:2.2; }
-:root { color-scheme:light;--sky:#e8f4ff;--paper:#fff;--ink:#122f43;--muted:#526d80;--line:#c9dfed;--blue:#076dd1;--pale:#f3f9fe;--mint:#d8f3e9;--mono:ui-monospace,SFMono-Regular,Consolas,"ALKATIP Basma",monospace; }
+@import url("https://uyghurcommunity.github.io/uyghur-fonts/alkatip-basma.css");
+@import url("https://uyghurcommunity.github.io/uyghur-fonts/noto-naskh-arabic.css");
+.alkatip-basma { font-family:"ALKATIP Basma","Noto Naskh Arabic",Tahoma,Arial,sans-serif;direction:rtl;unicode-bidi:embed;line-height:2.2; }
+:root { color-scheme:light;--sky:#e8f4ff;--paper:#fff;--ink:#122f43;--muted:#526d80;--line:#c9dfed;--blue:#076dd1;--pale:#f3f9fe;--mint:#d8f3e9;--mono:ui-monospace,SFMono-Regular,Consolas,"ALKATIP Basma","Noto Naskh Arabic",monospace; }
 * { box-sizing:border-box; }
 html { scroll-padding-block-start:1.5rem; }
 body { margin:0;background:var(--sky);color:var(--ink);font-size:16px; }
@@ -140,7 +133,7 @@ td:first-child { max-inline-size:90px;overflow-wrap:anywhere; }
 .preview-grid { display:grid;grid-template-columns:1fr 1fr;gap:15px; }
 .preview-cell { padding:18px 20px;border:1px solid var(--line);border-radius:9px;background:var(--pale);min-inline-size:0; }
 .cell-label { font-size:11px;color:var(--muted);margin:0 0 10px;display:block; }
-.text-preview { font:20px/2 "ALKATIP Basma",Tahoma,Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;unicode-bidi:isolate;max-block-size:270px;overflow:auto; }
+.text-preview { font:20px/2 "ALKATIP Basma","Noto Naskh Arabic",Tahoma,Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;unicode-bidi:isolate;max-block-size:270px;overflow:auto; }
 .mixed-preview { font-size:17px;line-height:2.2;overflow-wrap:anywhere;margin:0;max-block-size:270px;overflow:auto; }
 .mixed-preview bdi { unicode-bidi:isolate; }
 .mixed-preview .mono { font-size:11px; }
@@ -328,7 +321,7 @@ td:first-child { max-inline-size:90px;overflow-wrap:anywhere; }
 .analysis-table td { overflow-wrap:anywhere; }
 .analysis-table td small { display:block;color:var(--muted);margin-block-start:3px; }
 .analysis-table code { overflow-wrap:anywhere; }
-.analysis-text { font-family:"ALKATIP Basma",system-ui,sans-serif;white-space:pre-wrap;unicode-bidi:isolate; }
+.analysis-text { font-family:"ALKATIP Basma","Noto Naskh Arabic",system-ui,sans-serif;white-space:pre-wrap;unicode-bidi:isolate; }
 #alphabet .analysis-text { font-size:1.3rem; }
 .script-share { display:flex;align-items:center;gap:8px; }
 .script-share meter { inline-size:min(9rem,11vw);accent-color:var(--blue); }
@@ -352,7 +345,7 @@ td:first-child { max-inline-size:90px;overflow-wrap:anywhere; }
 .analysis-actions .button,.analysis-actions .text-button,.search-key .button { font-size:.875rem; }
 #analysis-json,#search-key-text { display:block;inline-size:100%;padding:8px;border:1px solid var(--line);background:var(--pale); }
 #analysis-json { min-block-size:9rem; }
-#transliteration-output { display:block;inline-size:100%;min-block-size:6rem;padding:8px;border:1px solid var(--line);background:var(--pale);font:1rem/1.7 "ALKATIP Basma",system-ui,sans-serif; }
+#transliteration-output { display:block;inline-size:100%;min-block-size:6rem;padding:8px;border:1px solid var(--line);background:var(--pale);font:1rem/1.7 "ALKATIP Basma","Noto Naskh Arabic",system-ui,sans-serif; }
 #transliteration-summary { margin-block:8px;color:var(--muted);font-size:.875rem; }
 .additional-options { display:grid;grid-template-columns:1fr;gap:7px;margin-block-start:14px; }
 .additional-options p,.search-key p { margin:0;color:var(--muted);font-size:.875rem; }
