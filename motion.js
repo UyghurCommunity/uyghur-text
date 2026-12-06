@@ -12,7 +12,8 @@ function sync() {
   toggle.disabled = disabled;
   toggle.setAttribute('aria-pressed', String(stopped));
   toggle.setAttribute('aria-label', disabled ? 'ئاز ھەرىكەت' : stopped ? 'ھەرىكەتنى قوزغىتىش' : 'ھەرىكەتنى توختىتىش');
-  toggle.firstElementChild.textContent = stopped ? '▶' : 'Ⅱ';
+  toggle.firstElementChild.classList.toggle('ic-play', stopped);
+  toggle.firstElementChild.classList.toggle('ic-pause', !stopped);
   label.textContent = disabled ? 'ئاز ھەرىكەت' : stopped ? 'قوزغىتىش' : 'توختىتىش';
 }
 toggle.addEventListener('click', () => { paused = !paused; sync(); });

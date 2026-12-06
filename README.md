@@ -2,7 +2,7 @@
 
 ئۇيغۇرچە تېكىستنىڭ ئىچىدىكى Unicode قۇرۇلمىسىنى تەكشۈرۈش، كۆرۈنمەس بەلگىلەرنى كۆرسىتىش ۋە ئۆزگىرىشنى قوللىنىشتىن بۇرۇن ئالدىن كۆرۈش قورالى.
 
-**تېكىست توركۆرگۈچىڭىزدىن چىقمايدۇ.** ھېسابات، API ياكى مۇلازىمېتىر تەلەپ قىلىنمايدۇ. ZWJ / ZWNJ، ھەمزە ۋە ئەرەبچە بەلگىلەر سۈكۈتتىكى ھالەتتە ساقلىنىدۇ. تازىلاشنى سىز ئۆزىڭىز قوللىنىسىز؛ ئاندىن قايتۇرۇش ياكى ئەسلىگە قايتۇرۇش مۇمكىن.
+**تېكىست توركۆرگۈچىڭىزدىن چىقمايدۇ.** ھېسابات، API ياكى مۇلازىمېتىر تەلەپ قىلىنمايدۇ. ZWJ / ZWNJ، ھەمزە ۋە ئۇيغۇرچە بەلگىلەر سۈكۈتتىكى ھالەتتە ساقلىنىدۇ. تازىلاشنى سىز ئۆزىڭىز قوللىنىسىز؛ ئاندىن قايتۇرۇش ياكى ئەسلىگە قايتۇرۇش مۇمكىن.
 
 A browser-local workbench and zero-dependency ESM SDK for inspecting, segmenting, validating and normalizing Uyghur text. It also analyzes Unicode scripts, previews transliteration between Arabic and Latin or Cyrillic, and generates reusable RTL fixtures.
 
@@ -60,7 +60,7 @@ See the [API reference](docs/api.md) for data shapes, alphabet constants, diagno
 
 ## Unicode inspection, legacy cleanup and RTL
 
-Package identity: **`@uyghurcommunity/text`**, version **0.3.0**. ESM only; TypeScript declarations are included. Install it from npm with `npm install @uyghurcommunity/text`, or use the source directly.
+Package identity: **`@uyghurcommunity/text`**, version **0.3.1**. ESM only; TypeScript declarations are included. Install it from npm with `npm install @uyghurcommunity/text`, or use the source directly.
 
 ```js
 import {

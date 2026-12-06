@@ -46,7 +46,7 @@ export interface RTLFixture {
 }
 export interface TextReport {
   schemaVersion: 1;
-  generator: { name: '@uyghurcommunity/text'; version: '0.3.0' };
+  generator: { name: '@uyghurcommunity/text'; version: '0.3.1' };
   direction: Direction; text: string; inspection: Inspection; cleanupPreview: CleanupPreview;
 }
 export const DIRECTIONAL_CONTROLS: Readonly<Record<string, string>>;
