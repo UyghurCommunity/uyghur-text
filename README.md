@@ -143,7 +143,7 @@ Use the report’s `cleanupPreview.text` only after your own explicit approval/a
 
 ## Typography, accessibility, motion
 
-The workbench uses **ALKATIP Basma**, externally linked with `.woff2`, `.woff`, and `.ttf` fallbacks, normal style/weight, and `font-display: swap`. `.alkatip-basma` sets RTL, `unicode-bidi: embed`, and line height 2.2. Explicit direction controls override the editor and preview; code keeps a monospace-first stack with Basma available for Uyghur characters. No font binaries are distributed. The project’s MIT license does not license third-party font files.
+The workbench uses **ALKATIP Basma** Regular and Bold through the shared [Uyghur Fonts](https://uyghurcommunity.github.io/uyghur-fonts/) stylesheets, which use an installed copy or the files at `db.onlinewebfonts.com`. The open-license Noto Naskh Arabic from the same project is the next fallback, before system fonts. `.alkatip-basma` sets RTL, `unicode-bidi: embed`, and line height 2.2. Explicit direction controls override the editor and preview; code keeps a monospace-first stack with Basma available for Uyghur characters. No font binaries are distributed. The project’s MIT license does not license third-party font files.
 
 Tabs support arrows, Home and End; controls have visible focus, labels and live action feedback. The keyboard is locally vendored under MIT; [vendor/NOTICE.md](vendor/NOTICE.md) identifies its source and license. That demo integration is excluded from the npm package.
 
